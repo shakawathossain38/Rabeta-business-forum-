@@ -1505,26 +1505,23 @@ if (type === "withdrawal") {
     });
 
     // Print Receipt
-    const receiptTd = document.createElement("td");
-    const receiptBtn = document.createElement("button");
+   receiptBtn.onclick = () => printRabetaReceipt({
+  title: displayType,
+  date: item.entry_date,
+  amount: amount,
+  quantity: quantity,
+  unitPrice: amount,
+  receipt: item.receipt_number || item.id,
 
-    receiptBtn.textContent = "Print";
-    receiptBtn.className = "light";
+  memberName: item.profiles?.full_name || "—",
+  memberId: item.profiles?.member_id || "—",
 
-    receiptBtn.onclick = () => printRabetaReceipt({
-      title: displayType,
-      date: item.entry_date,
-      amount: amount,
-      quantity: quantity,
-      unitPrice: amount,
-      receipt: item.receipt_number || item.id,
-      description:
-        "Share Value: " + taka(totalShareValue) +
-        " | Fine: " + taka(fine) +
-        " | Payment: " + paymentMethod +
-        " | " + (item.description || "")
-    });
-
+  description:
+    "Share Value: " + taka(totalShareValue) +
+    " | Fine: " + taka(fine) +
+    " | Payment: " + paymentMethod +
+    " | " + (item.description || "")
+});
     receiptTd.appendChild(receiptBtn);
     tr.appendChild(receiptTd);
 
