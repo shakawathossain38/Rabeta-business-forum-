@@ -2481,18 +2481,23 @@ async function loadShareData() {
     printBtn.textContent = "Print";
     printBtn.className = "light";
 
-    printBtn.onclick = () => {
-      printRabetaReceipt({
-        title: "Share " + row.kind,
-        date: row.entry_date,
-        amount: qty * unit,
-        quantity: qty,
-        unitPrice: unit,
-        receipt: row.receipt_number || row.id,
-        description: row.description
-      });
-    };
+   printBtn.onclick = () => {
+  const member = (profiles || []).find(
+    m => m.id === row.member_id
+  ) || {};
 
+  printRabetaReceipt({
+    title: "Share " + row.kind,
+    date: row.entry_date,
+    amount: qty * unit,
+    quantity: qty,
+    unitPrice: unit,
+    receipt: row.receipt_number || row.id,
+    memberName: member.full_name || "—",
+    memberId: member.member_id || "—",
+    description: row.description || ""
+  });
+};
     actionCell.appendChild(printBtn);
 
     if (currentRole === "admin") {
@@ -2666,25 +2671,7 @@ function printRabetaReceipt(info){
         table{width:100%;border-collapse:collapse}
         td{padding:10px;border-bottom:1px solid #ddd}
         .foot{text-align:center;margin-top:35px}
-        .crop-preview {
-  width: 300px;
-  max-width: 100%;
-  aspect-ratio: 1 / 1;
-  overflow: hidden;
-  margin: 12px auto;
-  border: 2px solid #888;
-  border-radius: 8px;
-}
-
-#cropCanvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-#cropZoom {
-  width: 100%;
-}
+        
       </style>
     </head>
     <body>
