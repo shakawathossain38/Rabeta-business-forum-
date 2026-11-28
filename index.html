@@ -1929,52 +1929,12 @@ async function createMemberAccount() {
 }
 
 async function bulkCreateMembers() {
-  if (currentRole !== "admin") return;
-
-  const btn = $("bulkCreateBtn");
-  if (!confirm("Create all remaining RABETA member accounts?")) return;
-
-  btn.disabled = true;
-
-  try {
-    const { data, error } =
-      await supabaseClient.functions.invoke("create-members", {
-        body: {}
-      });
-
-    if (error) throw error;
-    if (!data) throw new Error("No response from server.");
-
-    const result = data.results || {};
-
-    const message =
-      `Bulk account creation completed.\n` +
-      `Created: ${data.created_count ?? 0}\n` +
-      `Skipped: ${data.skipped_count ?? 0}\n` +
-      `Failed: ${data.failed_count ?? 0}`;
-
-    showMessage(
-      "createMsg",
-      message.replaceAll("\n", " | "),
-      data.failed_count > 0 ? "error" : "success"
-    );
-
-    console.log("Bulk creation result:", data);
-
-    await loadAdminMembers();
-    await loadAdminProfiles();
-
-  } catch (error) {
-    showMessage(
-      "createMsg",
-      "Bulk creation failed: " + error.message,
-      "error"
-    );
-  } finally {
-    btn.disabled = false;
-  }
+  showMessage(
+    "createMsg",
+    "Bulk account creation is disabled for security.",
+    "error"
+  );
 }
-
 // ------------------------------
 
 async function resetMemberPassword() {
