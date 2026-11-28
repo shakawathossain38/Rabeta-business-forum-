@@ -2470,31 +2470,203 @@ function printRabetaReceipt(info){
   const rows=[["Date",info.date||""],["Receipt No.",info.receipt||"—"],["Amount",taka(info.amount)],["Quantity",info.quantity??"—"],["Unit Price",info.unitPrice?taka(info.unitPrice):"—"],["Category",info.category||"—"],["Description",info.description||"—"]];
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>RABETA Receipt</title><style>body{font-family:Arial;padding:30px;color:#173b2b}h2{text-align:center}.box{border:1px solid #777;padding:20px;margin-top:25px}table{width:100%;border-collapse:collapse}td{padding:10px;border-bottom:1px solid #ddd}.foot{text-align:center;margin-top:35px}</style></head><body><h2>RABETA BUSINESS FORUM</h2><p style="text-align:center">Official Transaction Receipt</p><div class="box"><h3>${escapeHTML(info.title||"Receipt")}</h3><table>${rows.map(([k,v])=>`<tr><td><b>${escapeHTML(k)}</b></td><td>${escapeHTML(v)}</td></tr>`).join("")}</table></div><p class="foot">RABETA Business Forum</p><script>window.onload=()=>window.print();<\/script></body></html>`);w.document.close();
 }
-async function generateReports(){
-  if(currentRole!=="admin")return;
-  const period=$("reportPeriod").value,parts=rabetaDate().split("-"),yy=parts[0],mm=parts[1];
-  const from=period==="month"?`${yy}-${mm}-01`:period==="year"?`${yy}-01-01`:null;
-  let oq=supabaseClient.from("organization_transactions").select("*"),sq=supabaseClient.from("share_transactions").select("*"),tq=supabaseClient.from("transactions").select("*");
-  if(from){oq=oq.gte("entry_date",from);sq=sq.gte("entry_date",from);tq=tq.gte("entry_date",from);}
-  const [o,sh,t,pr]=await Promise.all([oq, sq, tq, supabaseClient.from("profiles").select("id,member_id,full_name").eq("role","member")]);
-  const err=o.error||sh.error||t.error||pr.error;
-  if(err){$("reportResults").textContent=err.message;return;}
-  const sum=(a,k)=> (a||[]).filter(x=>x.kind===k).reduce((n,x)=>n+Number(x.amount||0),0);
-  const oi=sum(o.data,"income"),oe=sum(o.data,"expense"),dep=sum(t.data,"deposit"),wd=sum(t.data,"withdrawal");
-  const bought=(sh.data||[]).filter(x=>x.kind==="purchase").reduce((n,x)=>n+Number(x.quantity||0),0);
-  const cancel=(sh.data||[]).filter(x=>x.kind==="cancellation").reduce((n,x)=>n+Number(x.quantity||0),0);
-  const shareCapital=(sh.data||[]).reduce((n,x)=>n+(x.kind==="purchase"?1:-1)*Number(x.quantity||0)*Number(x.unit_price||0),0);
-  const names={};(pr.data||[]).forEach(m=>names[m.id]=`${m.member_id} - ${m.full_name||"Member"}`);
-  const totals={};(pr.data||[]).forEach(m=>totals[m.id]={name:names[m.id],deposit:0,withdrawal:0});
-  (t.data||[]).forEach(x=>{if(!totals[x.member_id])totals[x.member_id]={name:names[x.member_id]||x.member_id,deposit:0,withdrawal:0};if(x.kind==="deposit")totals[x.member_id].deposit+=Number(x.amount||0);if(x.kind==="withdrawal")totals[x.member_id].withdrawal+=Number(x.amount||0);});
-  const memberRows=Object.values(totals).map(x=>`<tr><td>${escapeHTML(x.name)}</td><td>${taka(x.deposit)}</td><td>${taka(x.withdrawal)}</td><td>${taka(x.deposit-x.withdrawal)}</td></tr>`).join("");
-  const label=period==="month"?"Current Month":period==="year"?"Current Year":"All Time";
-  $("reportResults").innerHTML=`<div class="card"><h4>${label} Summary</h4>
-  <p>Member Deposits: <b>${taka(dep)}</b></p><p>Member Withdrawals: <b>${taka(wd)}</b></p><p>Member Savings Net: <b>${taka(dep-wd)}</b></p>
-  <p>Organization Income: <b>${taka(oi)}</b></p><p>Organization Expenses: <b>${taka(oe)}</b></p><p>Organization Net Movement: <b>${taka(oi-oe)}</b></p>
-  <p>Shares Purchased: <b>${bought}</b></p><p>Shares Cancelled: <b>${cancel}</b></p><p>Net Shares: <b>${bought-cancel}</b></p><p>Net Share Capital: <b>${taka(shareCapital)}</b></p>
-  <h4>Member-wise Savings Report</h4><div class="table-wrap"><table><thead><tr><th>সদস্য</th><th>Deposits</th><th>Withdrawals</th><th>Balance</th></tr></thead><tbody>${memberRows||"<tr><td colspan='4'>No records</td></tr>"}</tbody></table></div></div>`;
+
+async function generateReports() {
+  if (currentRole !== "admin") return;
+
+  const period = $("reportPeriod").value;
+  const parts = rabetaDate().split("-");
+  const yy = parts[0], mm = parts[1];
+
+  const from = period === "month"
+    ? `${yy}-${mm}-01`
+    : period === "year"
+      ? `${yy}-01-01`
+      : null;
+
+  let oq = supabaseClient
+    .from("organization_transactions")
+    .select("*");
+
+  let sq = supabaseClient
+    .from("share_transactions")
+    .select("*");
+
+  let tq = supabaseClient
+    .from("transactions")
+    .select("*");
+
+  if (from) {
+    oq = oq.gte("entry_date", from);
+    sq = sq.gte("entry_date", from);
+    tq = tq.gte("entry_date", from);
+  }
+
+  const [o, sh, t, pr, settings] = await Promise.all([
+    oq,
+    sq,
+    tq,
+    supabaseClient
+      .from("profiles")
+      .select("id,member_id,full_name,share_quantity")
+      .eq("role", "member"),
+    supabaseClient
+      .from("share_settings")
+      .select("share_price")
+      .limit(1)
+      .maybeSingle()
+  ]);
+
+  const err = o.error || sh.error || t.error ||
+              pr.error || settings.error;
+
+  if (err) {
+    $("reportResults").textContent = err.message;
+    return;
+  }
+
+  // Organization accounts
+  const sum = (a, k) =>
+    (a || [])
+      .filter(x => x.kind === k)
+      .reduce((n, x) => n + Number(x.amount || 0), 0);
+
+  const oi = sum(o.data, "income");
+  const oe = sum(o.data, "expense");
+
+  // Member deposits and withdrawals
+  const transactionTotal = (a, k) =>
+    (a || [])
+      .filter(x => x.kind === k)
+      .reduce(
+        (n, x) =>
+          n + Number(x.amount || 0) *
+              Number(x.share_quantity || 1),
+        0
+      );
+
+  const dep = transactionTotal(t.data, "deposit");
+  const wd = transactionTotal(t.data, "withdrawal");
+
+  // Share transactions
+  const bought = (sh.data || [])
+    .filter(x => x.kind === "purchase")
+    .reduce((n, x) => n + Number(x.quantity || 0), 0);
+
+  const cancel = (sh.data || [])
+    .filter(x => x.kind === "cancellation")
+    .reduce((n, x) => n + Number(x.quantity || 0), 0);
+
+  const transactionCapital = (sh.data || [])
+    .reduce(
+      (n, x) =>
+        n + (x.kind === "purchase" ? 1 : -1) *
+        Number(x.quantity || 0) *
+        Number(x.unit_price || 0),
+      0
+    );
+
+  // Current share allocation
+  const currentShares = (pr.data || [])
+    .reduce((n, m) => n + Number(m.share_quantity || 0), 0);
+
+  const sharePrice = Number(settings.data?.share_price || 0);
+
+  const netShares = period === "all"
+    ? currentShares
+    : bought - cancel;
+
+  const shareCapital = period === "all"
+    ? currentShares * sharePrice
+    : transactionCapital;
+
+  // Member-wise savings
+  const totals = {};
+
+  (pr.data || []).forEach(m => {
+    totals[m.id] = {
+      name: `${m.member_id} - ${m.full_name || "Member"}`,
+      deposit: 0,
+      withdrawal: 0
+    };
+  });
+
+  (t.data || []).forEach(x => {
+    if (!totals[x.member_id]) {
+      totals[x.member_id] = {
+        name: x.member_id,
+        deposit: 0,
+        withdrawal: 0
+      };
+    }
+
+    const amount =
+      Number(x.amount || 0) *
+      Number(x.share_quantity || 1);
+
+    if (x.kind === "deposit") {
+      totals[x.member_id].deposit += amount;
+    }
+
+    if (x.kind === "withdrawal") {
+      totals[x.member_id].withdrawal += amount;
+    }
+  });
+
+  const memberRows = Object.values(totals)
+    .map(x => `
+      <tr>
+        <td>${escapeHTML(x.name)}</td>
+        <td>${taka(x.deposit)}</td>
+        <td>${taka(x.withdrawal)}</td>
+        <td>${taka(x.deposit - x.withdrawal)}</td>
+      </tr>
+    `).join("");
+
+  const label = period === "month"
+    ? "Current Month"
+    : period === "year"
+      ? "Current Year"
+      : "All Time";
+
+  $("reportResults").innerHTML = `
+    <div class="card">
+      <h4>${label} Summary</h4>
+
+      <p>Member Deposits: <b>${taka(dep)}</b></p>
+      <p>Member Withdrawals: <b>${taka(wd)}</b></p>
+      <p>Member Savings Net: <b>${taka(dep - wd)}</b></p>
+
+      <p>Organization Income: <b>${taka(oi)}</b></p>
+      <p>Organization Expenses: <b>${taka(oe)}</b></p>
+      <p>Organization Net Movement: <b>${taka(oi - oe)}</b></p>
+
+      <p>Shares Purchased: <b>${bought}</b></p>
+      <p>Shares Cancelled: <b>${cancel}</b></p>
+      <p>Net Shares: <b>${netShares}</b></p>
+      <p>Net Share Capital: <b>${taka(shareCapital)}</b></p>
+
+      <h4>Member-wise Savings Report</h4>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>সদস্য</th>
+              <th>Deposits</th>
+              <th>Withdrawals</th>
+              <th>Balance</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${memberRows || "<tr><td colspan='4'>No records</td></tr>"}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
 }
+
 function printReports(){const html=$("reportResults").innerHTML;if(!html.trim()){alert("Generate a report first.");return;}const w=window.open("","_blank","width=800,height=700");if(!w){alert("Allow pop-ups.");return;}w.document.write(`<html><head><meta charset="utf-8"><title>RABETA Report</title></head><body><h2>RABETA BUSINESS FORUM — Report</h2>${html}<script>window.onload=()=>window.print();<\/script></body></html>`);w.document.close();}
 
 // ------------------------------
