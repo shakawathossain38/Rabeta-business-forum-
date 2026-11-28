@@ -2549,37 +2549,24 @@ async function generateReports() {
   const wd = transactionTotal(t.data, "withdrawal");
 
   // Share transactions
-  const bought = (sh.data || [])
-    .filter(x => x.kind === "purchase")
-    .reduce((n, x) => n + Number(x.quantity || 0), 0);
+ // Share transactions
+const bought = (sh.data || [])
+  .filter(x => x.kind === "purchase")
+  .reduce((n, x) => n + Number(x.quantity || 0), 0);
 
-  const cancel = (sh.data || [])
-    .filter(x => x.kind === "cancellation")
-    .reduce((n, x) => n + Number(x.quantity || 0), 0);
+const cancel = (sh.data || [])
+  .filter(x => x.kind === "cancellation")
+  .reduce((n, x) => n + Number(x.quantity || 0), 0);
 
-  const transactionCapital = (sh.data || [])
-    .reduce(
-      (n, x) =>
-        n + (x.kind === "purchase" ? 1 : -1) *
-        Number(x.quantity || 0) *
-        Number(x.unit_price || 0),
-      0
-    );
+// Current share allocation
+const currentShares = (pr.data || [])
+  .reduce((n, m) => n + Number(m.share_quantity || 0), 0);
 
-  // Current share allocation
-  const currentShares = (pr.data || [])
-    .reduce((n, m) => n + Number(m.share_quantity || 0), 0);
+const sharePrice = Number(settings.data?.share_price || 0);
 
-  const sharePrice = Number(settings.data?.share_price || 0);
+const netShares = currentShares;
 
-  const netShares = period === "all"
-    ? currentShares
-    : bought - cancel;
-
-  const shareCapital = period === "all"
-    ? currentShares * sharePrice
-    : transactionCapital;
-
+const shareCapital = currentShares * sharePrice;
   // Member-wise savings
   const totals = {};
 
