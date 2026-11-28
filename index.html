@@ -1384,29 +1384,42 @@ async function addNotice() {
 // ------------------------------
 
 
+
 async function loadTransactions() {
   const records = $("records");
   let membersMap = {};
+  let membersInfo = {};
 
-  if (currentRole === "admin") {
-    const { data: members, error } = await supabaseClient
-      .from("profiles")
-      .select("id, member_id, full_name")
-      .eq("role", "member");
+  // Load member information
+  let memberQuery = supabaseClient
+    .from("profiles")
+    .select("id, member_id, full_name")
+    .eq("role", "member");
 
-    if (error) {
-      records.innerHTML =
-        "<tr><td colspan='11'>সদস্যের তথ্য পাওয়া যায়নি: " +
-        escapeHTML(error.message) + "</td></tr>";
-      return;
-    }
-
-    (members || []).forEach(member => {
-      membersMap[member.id] =
-        member.member_id + " - " + member.full_name;
-    });
+  if (currentRole !== "admin") {
+    memberQuery = memberQuery.eq("id", currentUser.id);
   }
 
+  const { data: members, error: memberError } = await memberQuery;
+
+  if (memberError) {
+    records.innerHTML =
+      "<tr><td colspan='11'>" +
+      escapeHTML(memberError.message) + "</td></tr>";
+    return;
+  }
+
+  (members || []).forEach(member => {
+    membersMap[member.id] =
+      member.member_id + " - " + member.full_name;
+
+    membersInfo[member.id] = {
+      memberName: member.full_name,
+      memberId: member.member_id
+    };
+  });
+
+  // Load transactions
   let query = supabaseClient
     .from("transactions")
     .select("*")
@@ -1420,14 +1433,13 @@ async function loadTransactions() {
 
   if (error) {
     records.innerHTML =
-      "<tr><td colspan='11'>তথ্য লোড হয়নি: " +
+      "<tr><td colspan='11'>" +
       escapeHTML(error.message) + "</td></tr>";
     return;
   }
 
   let deposit = 0;
   let withdraw = 0;
-  let shareValue = 0;
 
   records.innerHTML = "";
 
@@ -1447,13 +1459,8 @@ async function loadTransactions() {
 
     const type = String(item.kind || "").trim().toLowerCase();
 
-   if (type === "deposit") {
-  deposit += totalShareValue;
-}
-
-if (type === "withdrawal") {
-  withdraw += totalShareValue;
-}
+    if (type === "deposit") deposit += totalShareValue;
+    if (type === "withdrawal") withdraw += totalShareValue;
 
     const date = item.entry_date
       ? new Date(item.entry_date + "T00:00:00")
@@ -1505,23 +1512,31 @@ if (type === "withdrawal") {
     });
 
     // Print Receipt
-   receiptBtn.onclick = () => printRabetaReceipt({
-  title: displayType,
-  date: item.entry_date,
-  amount: amount,
-  quantity: quantity,
-  unitPrice: amount,
-  receipt: item.receipt_number || item.id,
+    const receiptTd = document.createElement("td");
+    const receiptBtn = document.createElement("button");
 
-  memberName: item.profiles?.full_name || "—",
-  memberId: item.profiles?.member_id || "—",
+    receiptBtn.textContent = "Print";
+    receiptBtn.className = "light";
 
-  description:
-    "Share Value: " + taka(totalShareValue) +
-    " | Fine: " + taka(fine) +
-    " | Payment: " + paymentMethod +
-    " | " + (item.description || "")
-});
+    receiptBtn.onclick = () => {
+      const member = membersInfo[item.member_id] || {};
+
+      printRabetaReceipt({
+        title: displayType,
+        date: item.entry_date,
+        amount: totalShareValue,
+        quantity: quantity,
+        unitPrice: amount,
+        receipt: item.receipt_number || item.id,
+        memberName: member.memberName || "—",
+        memberId: member.memberId || "—",
+        description:
+          "Fine: " + taka(fine) +
+          " | Payment: " + paymentMethod +
+          " | " + (item.description || "")
+      });
+    };
+
     receiptTd.appendChild(receiptBtn);
     tr.appendChild(receiptTd);
 
@@ -1531,21 +1546,21 @@ if (type === "withdrawal") {
 
       const editBtn = document.createElement("button");
       editBtn.textContent = "সম্পাদনা";
+
       editBtn.onclick = () =>
-  editTransaction(
-  item.id,
-  amount,
-  quantity,
-  fine,
-  item.payment_method || "cash",
-  item.description || ""
-);
+        editTransaction(
+          item.id,
+          amount,
+          quantity,
+          fine,
+          item.payment_method || "cash",
+          item.description || ""
+        );
 
       const deleteBtn = document.createElement("button");
       deleteBtn.textContent = "মুছে ফেলুন";
       deleteBtn.className = "danger";
-      deleteBtn.onclick = () =>
-        deleteTransaction(item.id);
+      deleteBtn.onclick = () => deleteTransaction(item.id);
 
       td.append(editBtn, deleteBtn);
       tr.appendChild(td);
@@ -1554,24 +1569,23 @@ if (type === "withdrawal") {
     records.appendChild(tr);
   });
 
+  const balance = deposit - withdraw;
 
-const balance = deposit - withdraw;
+  let totalShareCapital = 0;
 
-let totalShareCapital = 0;
+  (data || []).forEach(item => {
+    if (item.kind === "share_capital") {
+      totalShareCapital +=
+        Number(item.amount || 0) *
+        Number(item.share_quantity || 1);
+    }
+  });
 
-(data || []).forEach(item => {
-  if (item.kind === "share_capital") {
-    totalShareCapital +=
-      Number(item.amount || 0) *
-      Number(item.share_quantity || 1);
-  }
-});
-
-$("totalShareCapital").textContent = taka(totalShareCapital);
-$("totalDeposit").textContent = taka(deposit);
-$("totalWithdraw").textContent = taka(withdraw);
-$("balance").textContent = taka(balance);
-$("balanceOnly").textContent = taka(balance);
+  $("totalShareCapital").textContent = taka(totalShareCapital);
+  $("totalDeposit").textContent = taka(deposit);
+  $("totalWithdraw").textContent = taka(withdraw);
+  $("balance").textContent = taka(balance);
+  $("balanceOnly").textContent = taka(balance);
 }
 
 
