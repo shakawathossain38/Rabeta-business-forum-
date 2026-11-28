@@ -1213,13 +1213,113 @@ async function loadMemberProfile() {
   $("memberSummary").classList.remove("hidden");
 }
 
+  // Profile Picture Crop System
+let cropImage = null;
+let cropZoom = 1;
+
+const profilePhotoInput = $("profilePhoto");
+const cropCanvas = $("cropCanvas");
+const cropEditor = $("cropEditor");
+const cropZoomInput = $("cropZoom");
+
+function drawCropPreview() {
+  if (!cropImage) return;
+
+  const ctx = cropCanvas.getContext("2d");
+  const size = 300;
+
+  cropCanvas.width = size;
+  cropCanvas.height = size;
+
+  const baseSize = Math.min(
+    cropImage.naturalWidth,
+    cropImage.naturalHeight
+  );
+
+  const cropSize = baseSize / cropZoom;
+
+  const sx = (cropImage.naturalWidth - cropSize) / 2;
+  const sy = (cropImage.naturalHeight - cropSize) / 2;
+
+  ctx.clearRect(0, 0, size, size);
+
+  ctx.drawImage(
+    cropImage,
+    sx, sy, cropSize, cropSize,
+    0, 0, size, size
+  );
+}
+
+profilePhotoInput.addEventListener("change", function () {
+  const file = this.files[0];
+
+  if (!file) return;
+
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    showMessage("profileMessage", "JPG, PNG অথবা WEBP ছবি দিন", "error");
+    this.value = "";
+    return;
+  }
+
+  const imageUrl = URL.createObjectURL(file);
+  const img = new Image();
+
+  img.onload = function () {
+    cropImage = img;
+    cropZoom = 1;
+    cropZoomInput.value = 1;
+    cropEditor.classList.remove("hidden");
+    drawCropPreview();
+    URL.revokeObjectURL(imageUrl);
+  };
+
+  img.onerror = function () {
+    URL.revokeObjectURL(imageUrl);
+    showMessage("profileMessage", "ছবিটি খোলা যাচ্ছে না", "error");
+  };
+
+  img.src = imageUrl;
+});
+
+cropZoomInput.addEventListener("input", function () {
+  cropZoom = Number(this.value);
+  drawCropPreview();
+});
+
+$("resetCrop").addEventListener("click", function () {
+  cropZoom = 1;
+  cropZoomInput.value = 1;
+  drawCropPreview();
+});
+
+function getCroppedProfileFile(originalFile) {
+  return new Promise((resolve, reject) => {
+    if (!cropImage) {
+      resolve(originalFile);
+      return;
+    }
+
+    cropCanvas.toBlob((blob) => {
+      if (!blob) {
+        reject(new Error("ছবি Crop করা যায়নি"));
+        return;
+      }
+
+      resolve(new File(
+        [blob],
+        "profile.jpg",
+        { type: "image/jpeg" }
+      ));
+    }, "image/jpeg", 0.90);
+  });
+}
 // ------------------------------
 // প্রোফাইল সংরক্ষণ
 // ------------------------------
 
 async function saveMemberProfile() {
   const fullName = $("profileFullName").value.trim();
-  const file = $("profilePhoto").files[0];
+ let file = $("profilePhoto").files[0];
 
   if (!fullName) {
     showMessage(
@@ -1247,7 +1347,7 @@ async function saveMemberProfile() {
           "JPG, PNG অথবা WEBP ছবি দিন (সর্বোচ্চ ২ MB)"
         );
       }
-
+file = await getCroppedProfileFile(file);
       photoPath =
         `${currentUser.id}/profile.${photoExt(file)}`;
 
