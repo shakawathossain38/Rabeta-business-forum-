@@ -1560,8 +1560,10 @@ async function addNotice() {
 
 async function loadTransactions() {
   const records = $("records");
+
   console.log("Selected Month:", $("transactionMonth")?.value);
-console.log("Current Role:", currentRole);
+  console.log("Current Role:", currentRole);
+
   let membersMap = {};
   let membersInfo = {};
 
