@@ -1592,25 +1592,24 @@ async function loadTransactions() {
     };
   });
 
-  // Load transactions
-  let query = supabaseClient
-    .from("transactions")
-    .select("*")
-    .order("entry_date", { ascending: false });
+ // Load transactions
+let query = supabaseClient
+  .from("transactions")
+  .select("*")
+  .order("entry_date", { ascending: false });
 
-  if (currentRole !== "admin") {
-    query = query.eq("member_id", currentUser.id);
-  }
+if (currentRole !== "admin") {
+  query = query.eq("member_id", currentUser.id);
+}
 
-  const { data, error } = await query;
 // Admin month filter
 if (currentRole === "admin") {
   const selectedMonth = $("transactionMonth").value;
 
   if (selectedMonth) {
     const [year, month] = selectedMonth.split("-");
-
     const startDate = `${year}-${month}-01`;
+
     const endDate = new Date(
       Number(year),
       Number(month),
@@ -1622,6 +1621,8 @@ if (currentRole === "admin") {
       .lte("entry_date", endDate);
   }
 }
+
+const { data, error } = await query;
   if (error) {
     records.innerHTML =
       "<tr><td colspan='11'>" +
