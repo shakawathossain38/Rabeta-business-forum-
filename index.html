@@ -524,6 +524,21 @@ header p{
   ← হোমে ফিরুন
   </button>
   <h3>লেনদেনের বিবরণ</h3>
+  <div id="transactionMonthFilter" class="hidden"
+     style="margin:12px 0;">
+  <label for="transactionMonth">
+    Select Month:
+  </label>
+  <input
+    type="month"
+    id="transactionMonth"
+    onchange="loadTransactions()"
+  >
+  <button class="secondary"
+    onclick="document.getElementById('transactionMonth').value=''; loadTransactions();">
+    All Months
+  </button>
+</div>
   <div class="table-wrap">
     <table>
 
@@ -1588,7 +1603,25 @@ async function loadTransactions() {
   }
 
   const { data, error } = await query;
+// Admin month filter
+if (currentRole === "admin") {
+  const selectedMonth = $("transactionMonth").value;
 
+  if (selectedMonth) {
+    const [year, month] = selectedMonth.split("-");
+
+    const startDate = `${year}-${month}-01`;
+    const endDate = new Date(
+      Number(year),
+      Number(month),
+      0
+    ).toISOString().slice(0, 10);
+
+    query = query
+      .gte("entry_date", startDate)
+      .lte("entry_date", endDate);
+  }
+}
   if (error) {
     records.innerHTML =
       "<tr><td colspan='11'>" +
@@ -1598,6 +1631,7 @@ async function loadTransactions() {
 
   let deposit = 0;
   let withdraw = 0;
+  let totalShareCapital = 0;
 
   records.innerHTML = "";
 
@@ -1608,7 +1642,9 @@ async function loadTransactions() {
   $("adminActionHead").classList.toggle(
     "hidden", currentRole !== "admin"
   );
-
+$("transactionMonthFilter").classList.toggle(
+  "hidden", currentRole !== "admin"
+);
   (data || []).forEach(item => {
     const amount = Number(item.amount || 0);
     const quantity = Number(item.share_quantity || 1);
@@ -1619,6 +1655,9 @@ async function loadTransactions() {
 
     if (type === "deposit") deposit += totalShareValue;
     if (type === "withdrawal") withdraw += totalShareValue;
+    if (type === "share_capital") {
+  totalShareCapital += totalShareValue;
+}
 
     const date = item.entry_date
       ? new Date(item.entry_date + "T00:00:00")
@@ -1729,15 +1768,6 @@ async function loadTransactions() {
 
   const balance = deposit - withdraw;
 
-  let totalShareCapital = 0;
-
-  (data || []).forEach(item => {
-    if (item.kind === "share_capital") {
-      totalShareCapital +=
-        Number(item.amount || 0) *
-        Number(item.share_quantity || 1);
-    }
-  });
 
   $("totalShareCapital").textContent = taka(totalShareCapital);
   $("totalDeposit").textContent = taka(deposit);
