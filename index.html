@@ -1633,6 +1633,8 @@ const { data, error } = await query;
       escapeHTML(error.message) + "</td></tr>";
     return;
   }
+  console.log("Transactions received:", data?.length);
+console.table(data);
 
   let deposit = 0;
   let withdraw = 0;
