@@ -539,6 +539,28 @@ header p{
     All Months
   </button>
 </div>
+  </div>
+
+<!-- Member ID Search -->
+<div id="transactionMemberSearch" class="hidden"
+     style="margin:12px 0;">
+
+  <label for="searchMemberId">
+    Member ID দিয়ে খুঁজুন:
+  </label>
+
+  <input
+    type="text"
+    id="searchMemberId"
+    placeholder="যেমন: RABETA001"
+    oninput="loadTransactions()"
+  >
+
+  <button class="secondary"
+    onclick="document.getElementById('searchMemberId').value=''; loadTransactions();">
+    সব সদস্য
+  </button>
+</div>
   <div class="table-wrap">
     <table>
 
@@ -1625,7 +1647,27 @@ if (currentRole === "admin") {
       .lte("entry_date", endDate);
   }
 }
+// Admin Member ID Search
+if (currentRole === "admin") {
+  const searchId = $("searchMemberId").value
+    .trim()
+    .toUpperCase();
 
+  if (searchId) {
+    const foundMember = (members || []).find(
+      member =>
+        String(member.member_id).toUpperCase() === searchId
+    );
+
+    if (foundMember) {
+      query = query.eq("member_id", foundMember.id);
+    } else {
+      records.innerHTML =
+        "<tr><td colspan='11'>এই Member ID পাওয়া যায়নি।</td></tr>";
+      return;
+    }
+  }
+}
 const { data, error } = await query;
   if (error) {
     records.innerHTML =
@@ -1650,6 +1692,9 @@ console.table(data);
     "hidden", currentRole !== "admin"
   );
 $("transactionMonthFilter").classList.toggle(
+  "hidden", currentRole !== "admin"
+);
+  $("transactionMemberSearch").classList.toggle(
   "hidden", currentRole !== "admin"
 );
   (data || []).forEach(item => {
