@@ -560,6 +560,48 @@ header p{
     onclick="document.getElementById('searchMemberId').value=''; loadTransactions();">
     সব সদস্য
   </button>
+</div>   
+  <!-- Member ID Search -->
+<div id="transactionMemberSearch" class="hidden"
+     style="margin:12px 0;">
+
+  <label for="searchMemberId">
+    Member ID দিয়ে খুঁজুন:
+  </label>
+
+  <input
+    type="text"
+    id="searchMemberId"
+    placeholder="যেমন: RABETA001"
+    oninput="loadTransactions()"
+  >
+
+  <button class="secondary"
+    onclick="document.getElementById('searchMemberId').value=''; loadTransactions();">
+    সব সদস্য
+  </button>
+</div>
+
+<!-- Member Transaction Summary -->
+<div id="memberTransactionSummary"
+     class="hidden"
+     style="margin:15px 0; padding:15px;
+            border:1px solid #ddd; border-radius:10px;">
+
+  <h3>সদস্যের হিসাব</h3>
+
+  <p>মোট জমা:
+    <b id="memberTotalDeposit">৳০</b>
+  </p>
+
+  <p>মোট উত্তোলন:
+    <b id="memberTotalWithdraw">৳০</b>
+  </p>
+
+  <p>বর্তমান ব্যালেন্স:
+    <b id="memberCurrentBalance">৳০</b>
+  </p>
+
 </div>
   <div class="table-wrap">
     <table>
@@ -1827,7 +1869,63 @@ $("transactionMonthFilter").classList.toggle(
   $("balance").textContent = taka(balance);
   $("balanceOnly").textContent = taka(balance);
 }
+// Member Full Account Summary
+const searchId = $("searchMemberId").value
+  .trim()
+  .toUpperCase();
 
+const summaryBox = $("memberTransactionSummary");
+
+if (currentRole === "admin" && searchId) {
+  const selectedMember = (members || []).find(
+    member =>
+      String(member.member_id).toUpperCase() === searchId
+  );
+
+  if (selectedMember) {
+    const { data: summaryData, error: summaryError } =
+      await supabaseClient
+        .from("transactions")
+        .select("amount, share_quantity, kind")
+        .eq("member_id", selectedMember.id);
+
+    if (!summaryError) {
+      let memberDeposit = 0;
+      let memberWithdraw = 0;
+
+      (summaryData || []).forEach(item => {
+        const total =
+          Number(item.amount || 0) *
+          Number(item.share_quantity || 1);
+
+        const kind = String(item.kind || "")
+          .trim()
+          .toLowerCase();
+
+        if (kind === "deposit") memberDeposit += total;
+        if (kind === "withdrawal") memberWithdraw += total;
+      });
+
+      $("memberTotalDeposit").textContent =
+        taka(memberDeposit);
+
+      $("memberTotalWithdraw").textContent =
+        taka(memberWithdraw);
+
+      $("memberCurrentBalance").textContent =
+        taka(memberDeposit - memberWithdraw);
+
+      summaryBox.classList.remove("hidden");
+    } else {
+      console.error("Summary Error:", summaryError);
+      summaryBox.classList.add("hidden");
+    }
+  } else {
+    summaryBox.classList.add("hidden");
+  }
+} else {
+  summaryBox.classList.add("hidden");
+}
 
 async function editTransaction(id, oldAmount, oldQuantity, oldFine, oldPaymentMethod, oldDescription) {
   if (currentRole !== "admin") return;
