@@ -1669,6 +1669,12 @@ let qucurrentRole === "admin") {
   .select("*")
   .order("entry_date", { ascending: false });
 
+// Load transactions
+let query = supabaseClient
+  .from("transactions")
+  .select("*")
+  .order("entry_date", { ascending: false });
+
 if (currentRole !== "admin") {
   query = query.eq("member_id", currentUser.id);
 }
