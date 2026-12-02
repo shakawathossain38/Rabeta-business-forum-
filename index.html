@@ -1691,9 +1691,9 @@ if (currentRole === "admin") {
 }
 // Admin Member ID Search
 if (currentRole === "admin") {
-  const searchId = $("searchMemberId").value
-    .trim()
-    .toUpperCase();
+  const searchId = $("searchMemberId")?.value
+  ?.trim()
+  .toUpperCase() || "";
 
   if (searchId) {
     const foundMember = (members || []).find(
@@ -1867,8 +1867,8 @@ $("transactionMonthFilter").classList.toggle(
   $("totalDeposit").textContent = taka(deposit);
   $("totalWithdraw").textContent = taka(withdraw);
   $("balance").textContent = taka(balance);
-  $("balanceOnly").textContent = taka(balance);
-}
+$("balanceOnly").textContent = taka(balance);
+
 // Member Full Account Summary
 const searchId = $("searchMemberId").value
   .trim()
