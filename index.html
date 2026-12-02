@@ -1659,16 +1659,7 @@ async function loadTransactions() {
       memberId: member.member_id
     };
   });
-
- // Load transactions
-let qucurrentRole === "admin") {
-  const selectedMonth = $("transactionMonth").value;
-
-  ifery = supabaseClient
-  .from("transactions")
-  .select("*")
-  .order("entry_date", { ascending: false });
-
+  
 // Load transactions
 let query = supabaseClient
   .from("transactions")
@@ -1678,7 +1669,6 @@ let query = supabaseClient
 if (currentRole !== "admin") {
   query = query.eq("member_id", currentUser.id);
 }
-
 // Admin month filter
 if (currentRole === "admin") {
   const selectedMonth = $("transactionMonth")?.value || "";
