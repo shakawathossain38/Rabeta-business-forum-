@@ -1740,7 +1740,7 @@ $("transactionMonthFilter").classList.toggle(
   $("transactionMemberSearch").classList.toggle(
   "hidden", currentRole !== "admin"
 );
-  // Sort transactions by Member ID
+// Sort transactions by Member ID
 (data || []).sort((a, b) => {
   const idA = membersInfo[a.member_id]?.memberId || "";
   const idB = membersInfo[b.member_id]?.memberId || "";
@@ -1749,11 +1749,12 @@ $("transactionMonthFilter").classList.toggle(
     numeric: true
   });
 });
-  (data || []).forEach(item => {
-    const amount = Number(item.amount || 0);
-    const quantity = Number(item.share_quantity || 1);
-    const fine = Number(item.fine || 0);
-    const totalShareValue = amount * quantity;
+
+(data || []).forEach(item => {
+  const amount = Number(item.amount || 0);
+  const quantity = Number(item.share_quantity || 1);
+  const fine = Number(item.fine || 0);
+  const totalShareValue = amount * quantity;
 
     const type = String(item.kind || "").trim().toLowerCase();
 
