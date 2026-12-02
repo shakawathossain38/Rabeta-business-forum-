@@ -1740,6 +1740,15 @@ $("transactionMonthFilter").classList.toggle(
   $("transactionMemberSearch").classList.toggle(
   "hidden", currentRole !== "admin"
 );
+  // Sort transactions by Member ID
+(data || []).sort((a, b) => {
+  const idA = membersInfo[a.member_id]?.memberId || "";
+  const idB = membersInfo[b.member_id]?.memberId || "";
+
+  return idA.localeCompare(idB, undefined, {
+    numeric: true
+  });
+});
   (data || []).forEach(item => {
     const amount = Number(item.amount || 0);
     const quantity = Number(item.share_quantity || 1);
