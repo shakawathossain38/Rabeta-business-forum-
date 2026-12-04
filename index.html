@@ -1726,7 +1726,8 @@ async function addTransaction() {
 
   // স্বয়ংক্রিয় হিসাব
   const shareAmount = shareQuantity * unitSharePrice;
-  const amount = shareAmount + fine;
+ const amount = shareAmount;
+const totalAmount = shareAmount + fine;
 
   if (!memberId) {
     showMessage("adminMsg", "সদস্য নির্বাচন করুন।", "error");
@@ -1778,14 +1779,13 @@ async function addTransaction() {
 
     if (error) throw error;
 
-    showMessage(
-      "adminMsg",
-      "লেনদেন সফলভাবে সংরক্ষিত হয়েছে। সর্বমোট: " +
-      amount.toLocaleString("en-US") +
-      " টাকা। রসিদ: " + receiptNumber,
-      "success"
-    );
-
+   showMessage(
+  "adminMsg",
+  "লেনদেন সফলভাবে সংরক্ষিত হয়েছে। সর্বমোট: " +
+  totalAmount.toLocaleString("en-US") +
+  " টাকা। রসিদ: " + receiptNumber,
+  "success"
+);
     $("transactionFine").value = "0";
     $("transactionShareQuantity").value = "1";
     $("note").value = "";
@@ -2409,6 +2409,30 @@ if ("serviceWorker" in navigator) {
 // ------------------------------
 // ওয়েবসাইট চালু
 // ------------------------------
+
+function updateTransactionTotal() {
+  const shares = Number($("transactionShareQuantity")?.value || 1);
+  const fine = Number($("transactionFine")?.value || 0);
+
+  const shareAmount = shares * 2000;
+  const totalAmount = shareAmount + fine;
+
+  if ($("shareAmountDisplay")) {
+    $("shareAmountDisplay").value =
+      shareAmount.toLocaleString("bn-BD") + " টাকা";
+  }
+
+  if ($("totalAmountDisplay")) {
+    $("totalAmountDisplay").value =
+      totalAmount.toLocaleString("bn-BD") + " টাকা";
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  $("transactionShareQuantity")?.addEventListener("change", updateTransactionTotal);
+  $("transactionFine")?.addEventListener("input", updateTransactionTotal);
+  updateTransactionTotal();
+});
 
 setupEventListeners();
 updateRabetaClock();
