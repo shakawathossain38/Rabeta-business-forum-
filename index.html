@@ -670,13 +670,38 @@ header p{
 <div class="card"><h3>Member Account Management</h3><div id="adminMemberStatusList">Loading members...</div></div>
 
 <div class="card"><h3>সদস্যের পাসওয়ার্ড রিসেট</h3><label>সদস্য নির্বাচন</label><select id="resetMemberId"></select><label>নতুন পাসওয়ার্ড</label><input id="resetPassword" type="password"><button id="resetPasswordBtn">পাসওয়ার্ড পরিবর্তন</button><p id="resetMsg" class="message"></p></div>
+  
+<div class="card">
+  <h3>সদস্যের জমা/উত্তোলন যোগ করুন</h3>
 
-<div class="card"><h3>সদস্যের জমা/উত্তোলন যোগ করুন</h3>
-<label>সদস্য নির্বাচন</label><select id="memberId"></select>
-<label>লেনদেনের ধরন</label><select id="kind"><option value="জমা">জমা</option><option value="উত্তোলন">উত্তোলন</option></select>
-<label>পরিমাণ (সঞ্চয়/উত্তোলনের টাকা)</label><input id="amount" type="number" min="0.01" step="0.01" placeholder="টাকার পরিমাণ">
-<label>শেয়ারের পরিমাণ</label><select id="transactionShareQuantity"><option value="1">১টি</option><option value="2">২টি</option><option value="3">৩টি</option><option value="4">৪টি</option><option value="5">৫টি</option></select>
-<label>জরিমানা</label><input id="transactionFine" type="number" min="0" step="0.01" value="0" placeholder="জরিমানার টাকা">
+  <label>সদস্য নির্বাচন</label>
+  <select id="memberId"></select>
+
+  <label>লেনদেনের ধরন</label>
+  <select id="kind">
+    <option value="জমা">জমা</option>
+    <option value="উত্তোলন">উত্তোলন</option>
+  </select>
+
+  <label>শেয়ারের পরিমাণ</label>
+  <select id="transactionShareQuantity">
+    <option value="1">১টি</option>
+    <option value="2">২টি</option>
+    <option value="3">৩টি</option>
+    <option value="4">৪টি</option>
+    <option value="5">৫টি</option>
+  </select>
+
+  <label>শেয়ারের মোট টাকা</label>
+  <input id="shareAmountDisplay" type="text" value="২,০০০ টাকা" readonly>
+
+  <label>জরিমানা</label>
+  <input id="transactionFine" type="number" min="0" step="0.01" value="0" placeholder="জরিমানার টাকা">
+
+  <label>সর্বমোট টাকা (জরিমানাসহ)</label>
+  <input id="totalAmountDisplay" type="text" value="২,০০০ টাকা" readonly>
+</div>
+
 <label>পেমেন্ট পদ্ধতি</label><select id="transactionPaymentMethod"><option value="cash">নগদ</option><option value="nagad">নগদ (Nagad)</option><option value="bkash">বিকাশ</option><option value="rocket">রকেট</option><option value="bank">ব্যাংক</option><option value="not_specified">উল্লেখ নেই</option></select>
 <label>খাত/ক্যাটাগরি</label><select id="transactionCategory"><option value="monthly_savings">মাসিক সঞ্চয়</option><option value="share_capital">শেয়ার মূলধন</option><option value="general_deposit">সাধারণ জমা</option><option value="withdrawal">উত্তোলন</option><option value="other">অন্যান্য</option></select>
 <label>বিবরণ</label><input id="note" placeholder="যেমন: মাসিক সঞ্চয় / শেয়ার জমা">
