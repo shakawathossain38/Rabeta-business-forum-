@@ -482,6 +482,11 @@ header p{
   ← হোমে ফিরুন
   </button>
   <h3>লেনদেনের বিবরণ</h3>
+  <div id="adminTransactionFilters" class="hidden" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0">
+    <div><label for="transactionSearch">সদস্য আইডি / নাম খুঁজুন</label><input id="transactionSearch" type="search" placeholder="RABETA001 বা নাম"></div>
+    <div><label for="transactionMonth">মাস নির্বাচন</label><input id="transactionMonth" type="month"></div>
+    <div style="align-self:end"><button type="button" class="secondary" id="clearTransactionFilters">ফিল্টার মুছুন</button></div>
+  </div>
   <div class="table-wrap">
     <table>
 <thead>
@@ -600,7 +605,16 @@ header p{
 
 <div class="card"><h3>সদস্যের পাসওয়ার্ড রিসেট</h3><label>সদস্য নির্বাচন</label><select id="resetMemberId"></select><label>নতুন পাসওয়ার্ড</label><input id="resetPassword" type="password"><button id="resetPasswordBtn">পাসওয়ার্ড পরিবর্তন</button><p id="resetMsg" class="message"></p></div>
 
-<div class="card"><h3>সদস্যের জমা/উত্তোলন যোগ করুন</h3><label>সদস্য নির্বাচন</label><select id="memberId"></select><label>পরিমাণ</label><input id="amount" type="number" min="1"><label>লেনদেনের ধরন</label><select id="kind"><option value="জমা">জমা</option><option value="উত্তোলন">উত্তোলন</option></select><label>বিবরণ</label><input id="note" placeholder="যেমন: মাসিক সঞ্চয়"><button id="transactionBtn">লেনদেন সংরক্ষণ</button><p id="adminMsg" class="message"></p></div>
+<div class="card"><h3>সদস্যের জমা/উত্তোলন যোগ করুন</h3>
+<label>সদস্য নির্বাচন</label><select id="memberId"></select>
+<label>শেয়ারের সংখ্যা (১–৫)</label><select id="transactionShareQty"><option value="1">১টি</option><option value="2">২টি</option><option value="3">৩টি</option><option value="4">৪টি</option><option value="5">৫টি</option></select>
+<label>পরিমাণ (শেয়ার × ৳২,০০০)</label><input id="amount" type="number" min="2000" step="2000" readonly>
+<label>তারিখ</label><input id="transactionDate" type="date">
+<label>লেনদেনের ধরন</label><select id="kind"><option value="জমা">জমা</option><option value="উত্তোলন">উত্তোলন</option></select>
+<label>জরিমানা (টাকা)</label><input id="transactionFine" type="number" min="0" step="1" value="0">
+<label>পেমেন্ট পদ্ধতি</label><select id="paymentMethod"><option value="Cash">Cash</option><option value="Nagad">Nagad</option><option value="bKash">bKash</option><option value="Rocket">Rocket</option><option value="Bank">Bank</option></select>
+<label>বিবরণ</label><input id="note" placeholder="যেমন: মাসিক সঞ্চয়">
+<button id="transactionBtn">লেনদেন সংরক্ষণ</button><p id="adminMsg" class="message"></p></div>
 
 <div class="card"><h3>সদস্যদের প্রোফাইল সম্পাদনা</h3><div id="adminProfiles">লোড হচ্ছে...</div></div>
 <div class="card hidden" id="adminEditCard">
@@ -1299,147 +1313,56 @@ async function addNotice() {
 
 async function loadTransactions() {
   const records = $("records");
-  let membersMap = {};
-
-  if (currentRole === "admin") {
-    const { data: members, error } = await supabaseClient
-      .from("profiles")
-      .select("id, member_id, full_name")
-      .eq("role", "member");
-
-    if (error) {
-      records.innerHTML =
-        "<tr><td colspan='6'>সদস্যের তথ্য পাওয়া যায়নি: " +
-        escapeHTML(error.message) +
-        "</td></tr>";
-      return;
-    }
-
-    (members || []).forEach(member => {
-      membersMap[member.id] =
-        member.member_id + " - " + member.full_name;
-    });
+  let membersMap = {}, memberCodeMap = {};
+  const isAdmin = currentRole === "admin";
+  $("adminTransactionFilters")?.classList.toggle("hidden", !isAdmin);
+  if (isAdmin) {
+    const { data: members, error } = await supabaseClient.from("profiles")
+      .select("id, member_id, full_name").eq("role", "member");
+    if (error) { records.innerHTML = "<tr><td colspan='7'>সদস্যের তথ্য পাওয়া যায়নি: " + escapeHTML(error.message) + "</td></tr>"; return; }
+    (members || []).forEach(m => { membersMap[m.id] = (m.member_id || "") + " - " + (m.full_name || ""); memberCodeMap[m.id] = m.member_id || ""; });
   }
-
-  let query = supabaseClient
-    .from("transactions")
-    .select("*")
-    .order("entry_date", {
-      ascending: false
-    });
-
-  if (currentRole !== "admin") {
-    query = query.eq("member_id", currentUser.id);
-  }
-
+  let query = supabaseClient.from("transactions").select("*").order("entry_date", {ascending:false});
+  if (!isAdmin) query = query.eq("member_id", currentUser.id);
   const { data, error } = await query;
-
-  if (error) {
-    records.innerHTML =
-      "<tr><td colspan='6'>তথ্য লোড হয়নি: " +
-      escapeHTML(error.message) +
-      "</td></tr>";
-    return;
-  }
-
-  let deposit = 0;
-  let withdraw = 0;
-
+  if (error) { records.innerHTML = "<tr><td colspan='7'>তথ্য লোড হয়নি: " + escapeHTML(error.message) + "</td></tr>"; return; }
+  const allRows = data || [];
+  let deposit = 0, withdraw = 0;
+  allRows.forEach(item => { const k=String(item.kind||"").toLowerCase(), a=Number(item.amount||0); if(k==="deposit")deposit+=a; if(k==="withdrawal")withdraw+=a; });
   records.innerHTML = "";
-
-  $("memberHead").classList.toggle(
-    "hidden",
-    currentRole !== "admin"
-  );
-
-  $("adminActionHead").classList.toggle(
-    "hidden",
-    currentRole !== "admin"
-  );
-
-  (data || []).forEach(item => {
-    const amount = Number(item.amount || 0);
-    const type = String(item.kind || "")
-      .trim()
-      .toLowerCase();
-
-    if (type === "deposit") deposit += amount;
-    if (type === "withdrawal") withdraw += amount;
-
-    const date = item.entry_date
-      ? new Date(
-          item.entry_date + "T00:00:00"
-        ).toLocaleDateString("bn-BD")
-      : "";
-
-    const displayType = {
-      deposit: "জমা",
-      withdrawal: "উত্তোলন",
-      fee: "ফি",
-      expense: "খরচ",
-      fine: "জরিমানা"
-    }[type] || "অনির্ধারিত";
-
+  $("memberHead").classList.toggle("hidden", !isAdmin);
+  $("adminActionHead").classList.toggle("hidden", !isAdmin);
+  let rows = data || [];
+  if (isAdmin) {
+    rows.sort((a,b) => {
+      const ac = memberCodeMap[a.member_id] || "", bc = memberCodeMap[b.member_id] || "";
+      const an = Number((ac.match(/(\d+)$/) || [0,0])[1]), bn = Number((bc.match(/(\d+)$/) || [0,0])[1]);
+      return an - bn || String(b.entry_date||"").localeCompare(String(a.entry_date||""));
+    });
+    const search = ($("transactionSearch")?.value || "").trim().toLowerCase();
+    const month = $("transactionMonth")?.value || "";
+    rows = rows.filter(item => {
+      const code = memberCodeMap[item.member_id] || "", name = membersMap[item.member_id] || "";
+      return (!search || code.toLowerCase().includes(search) || name.toLowerCase().includes(search)) && (!month || String(item.entry_date||"").startsWith(month));
+    });
+  }
+  rows.forEach(item => {
+    const amount = Number(item.amount || 0), type = String(item.kind || "").trim().toLowerCase();
+    const date = item.entry_date ? new Date(item.entry_date + "T00:00:00").toLocaleDateString("bn-BD") : "";
+    const displayType = {deposit:"জমা",withdrawal:"উত্তোলন",fee:"ফি",expense:"খরচ",fine:"জরিমানা"}[type] || "অনির্ধারিত";
     const tr = document.createElement("tr");
-
-    if (currentRole === "admin") {
-      const memberCell = document.createElement("td");
-      memberCell.textContent =
-        membersMap[item.member_id] || "সদস্য পাওয়া যায়নি";
-      tr.appendChild(memberCell);
-    }
-
-    [
-      date,
-      displayType,
-      taka(amount),
-      item.description || ""
-    ].forEach(value => {
-      const td = document.createElement("td");
-      td.textContent = value;
-      tr.appendChild(td);
-    });
-
-    const receiptTd = document.createElement("td");
-    const receiptBtn = document.createElement("button");
-    receiptBtn.textContent = "Print";
-    receiptBtn.className = "light";
-    receiptBtn.onclick = () => printRabetaReceipt({
-      title: displayType, date: item.entry_date, amount,
-      receipt: item.receipt_number || item.id, description: item.description
-    });
-    receiptTd.appendChild(receiptBtn);
-    tr.appendChild(receiptTd);
-
-    if (currentRole === "admin") {
-      const td = document.createElement("td");
-
-      const editBtn = document.createElement("button");
-      editBtn.textContent = "সম্পাদনা";
-      editBtn.onclick = () =>
-        editTransaction(
-          item.id,
-          amount,
-          item.description || ""
-        );
-
-      const deleteBtn = document.createElement("button");
-      deleteBtn.textContent = "মুছে ফেলুন";
-      deleteBtn.className = "danger";
-      deleteBtn.onclick = () =>
-        deleteTransaction(item.id);
-
-      td.append(editBtn, deleteBtn);
-      tr.appendChild(td);
-    }
-
+    if (isAdmin) { const td=document.createElement("td"); td.textContent=membersMap[item.member_id] || "সদস্য পাওয়া যায়নি"; tr.appendChild(td); }
+    [date, displayType, taka(amount), item.description || ""].forEach(v => { const td=document.createElement("td"); td.textContent=v; tr.appendChild(td); });
+    const receiptTd=document.createElement("td"), receiptBtn=document.createElement("button");
+    receiptBtn.textContent="Print"; receiptBtn.className="light";
+    receiptBtn.onclick=()=>printRabetaReceipt({title:displayType,date:item.entry_date,amount,receipt:item.receipt_number||item.id,description:item.description});
+    receiptTd.appendChild(receiptBtn); tr.appendChild(receiptTd);
+    if (isAdmin) { const td=document.createElement("td"), eb=document.createElement("button"), db=document.createElement("button"); eb.textContent="সম্পাদনা"; eb.onclick=()=>editTransaction(item.id,amount,item.description||""); db.textContent="মুছে ফেলুন"; db.className="danger"; db.onclick=()=>deleteTransaction(item.id); td.append(eb,db); tr.appendChild(td); }
     records.appendChild(tr);
   });
-
-  $("totalDeposit").textContent = taka(deposit);
-  $("totalWithdraw").textContent = taka(withdraw);
-  $("balance").textContent = taka(deposit - withdraw);
-  $("balanceOnly").textContent = taka(deposit - withdraw);
+  if (!rows.length) records.innerHTML = "<tr><td colspan='7'>কোনো লেনদেন পাওয়া যায়নি।</td></tr>";
+  $("totalDeposit").textContent=taka(deposit); $("totalWithdraw").textContent=taka(withdraw);
+  $("balance").textContent=taka(deposit-withdraw); $("balanceOnly").textContent=taka(deposit-withdraw);
 }
 
 async function editTransaction(id, oldAmount, oldDescription) {
@@ -1654,66 +1577,27 @@ async function resetMemberPassword() {
 
 
 async function addTransaction() {
-  if (currentRole !== "admin") {
-    showMessage("adminMsg", "শুধু অ্যাডমিন লেনদেন যোগ করতে পারবেন।", "error");
-    return;
-  }
-
-  const memberId = $("memberId")?.value;
-  const amount = Number($("amount")?.value);
-  const kindValue = $("kind")?.value;
-  const description = $("note")?.value.trim() || "";
-
-  if (!memberId || !Number.isFinite(amount) || amount <= 0) {
-    showMessage("adminMsg", "সদস্য ও সঠিক পরিমাণ দিন।", "error");
-    return;
-  }
-
-  if (!["জমা", "উত্তোলন"].includes(kindValue)) {
-    showMessage("adminMsg", "লেনদেনের ধরন নির্বাচন করুন।", "error");
-    return;
-  }
-
-  const btn = $("transactionBtn");
-  if (btn) btn.disabled = true;
-
+  if (currentRole !== "admin") { showMessage("adminMsg", "শুধু অ্যাডমিন লেনদেন যোগ করতে পারবেন।", "error"); return; }
+  const memberId=$("memberId")?.value, amount=Number($("amount")?.value), kindValue=$("kind")?.value;
+  const description=$("note")?.value.trim()||"", entryDate=$("transactionDate")?.value;
+  const fine=Number($("transactionFine")?.value||0), shareQty=Number($("transactionShareQty")?.value||1);
+  const paymentMethod=$("paymentMethod")?.value||"Cash";
+  if(!memberId || !Number.isFinite(amount) || amount<=0 || !entryDate || !Number.isFinite(fine) || fine<0 || !Number.isInteger(shareQty) || shareQty<1 || shareQty>5){showMessage("adminMsg","সদস্য, তারিখ ও সঠিক লেনদেনের তথ্য দিন।","error");return;}
+  if(!["জমা","উত্তোলন"].includes(kindValue)){showMessage("adminMsg","লেনদেনের ধরন নির্বাচন করুন।","error");return;}
+  const btn=$("transactionBtn"); if(btn)btn.disabled=true;
   try {
-    const entryDate = new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Asia/Dhaka",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit"
-    }).format(new Date());
-
-    const { error } = await supabaseClient
-      .from("transactions")
-      .insert({
-        member_id: memberId,
-        entry_date: entryDate,
-        kind: kindValue === "জমা" ? "deposit" : "withdrawal",
-        amount: amount,
-        description: description,
-        created_by: currentUser.id
-      });
-
-    if (error) throw error;
-
-    showMessage("adminMsg", "লেনদেন সফলভাবে সংরক্ষণ হয়েছে।", "success");
-
-    $("amount").value = "";
-    $("note").value = "";
-
+    const {error}=await supabaseClient.from("transactions").insert({
+      member_id:memberId, entry_date:entryDate, kind:kindValue==="জমা"?"deposit":"withdrawal",
+      amount, share_quantity:shareQty, fine, payment_method:paymentMethod,
+      description, created_by:currentUser.id
+    });
+    if(error)throw error;
+    showMessage("adminMsg","লেনদেন সফলভাবে সংরক্ষণ হয়েছে।","success");
+    $("note").value=""; $("transactionFine").value="0";
     await loadTransactions();
-
-  } catch (error) {
-    console.error("Transaction Error:", error);
-    showMessage("adminMsg", "লেনদেন সংরক্ষণ হয়নি: " + error.message, "error");
-
-  } finally {
-    if (btn) btn.disabled = false;
-  }
+  } catch(error) { console.error("Transaction Error:",error); showMessage("adminMsg","লেনদেন সংরক্ষণ হয়নি: "+error.message,"error"); }
+  finally { if(btn)btn.disabled=false; }
 }
-
 
 // ------------------------------
 // অ্যাডমিন: প্রোফাইল তালিকা
@@ -2268,6 +2152,12 @@ if ("serviceWorker" in navigator) {
 // ------------------------------
 // ওয়েবসাইট চালু
 // ------------------------------
+
+const rabetaQty=$("transactionShareQty"),rabetaAmount=$("amount"),rabetaDateInput=$("transactionDate");
+function updateRabetaShareAmount(){if(rabetaQty&&rabetaAmount)rabetaAmount.value=Number(rabetaQty.value||1)*2000;}
+rabetaQty?.addEventListener("change",updateRabetaShareAmount);updateRabetaShareAmount();
+if(rabetaDateInput&&!rabetaDateInput.value)rabetaDateInput.value=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+$("transactionSearch")?.addEventListener("input",loadTransactions);$("transactionMonth")?.addEventListener("change",loadTransactions);$("clearTransactionFilters")?.addEventListener("click",()=>{$("transactionSearch").value="";$("transactionMonth").value="";loadTransactions();});
 
 setupEventListeners();
 initialize();
