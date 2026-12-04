@@ -2410,6 +2410,7 @@ if ("serviceWorker" in navigator) {
 // ওয়েবসাইট চালু
 // ------------------------------
 
+
 function updateTransactionTotal() {
   const shares = Number($("transactionShareQuantity")?.value || 1);
   const fine = Number($("transactionFine")?.value || 0);
@@ -2428,19 +2429,24 @@ function updateTransactionTotal() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  $("transactionShareQuantity")?.addEventListener("change", updateTransactionTotal);
-  $("transactionFine")?.addEventListener("input", updateTransactionTotal);
-  updateTransactionTotal();
-});
+const shareSelect = $("transactionShareQuantity");
+const fineInput = $("transactionFine");
+
+if (shareSelect) {
+  shareSelect.addEventListener("change", updateTransactionTotal);
+}
+
+if (fineInput) {
+  fineInput.addEventListener("input", updateTransactionTotal);
+}
+
+updateTransactionTotal();
 
 setupEventListeners();
 updateRabetaClock();
 setInterval(updateRabetaClock, 1000);
 loadRabetaPrayerTimes();
 initialize();
-      
-  
-</script>
+
 </body>
 </html>
