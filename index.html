@@ -269,6 +269,51 @@ header p{
   }
 
   
+
+/* RABETA clock, calendar and print tools */
+.time-calendar{background:linear-gradient(135deg,#f1f8f3,#e7f3eb);border:1px solid #d6e8dc;border-radius:16px;padding:16px;margin:14px 0}
+.time-clock{font-size:clamp(25px,5vw,34px);font-weight:800;color:#145c42;letter-spacing:.5px}
+.time-meta{font-size:14px;line-height:1.8;color:#395849}
+.prayer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.prayer-item{background:#fff;border:1px solid #dcebe2;border-radius:11px;padding:10px;text-align:center}
+.prayer-item span{display:block;color:#64776b;font-size:12px}.prayer-item strong{display:block;color:#145c42;margin-top:4px;font-size:15px}
+.print-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.print-toolbar button{width:auto;margin:0;padding:9px 14px}
+@media(max-width:420px){.prayer-grid{grid-template-columns:repeat(2,1fr)}}
+@media print{body{background:#fff!important;padding:0!important}.bottom-nav,header,button,.no-print{display:none!important}.container{width:100%;margin:0}.card{box-shadow:none;border:0;break-inside:avoid}.table-wrap{overflow:visible}table{min-width:0!important;width:100%;font-size:10px}th,td{padding:6px} }
+
+/* RABETA Smart Visual Refresh */
+:root{--green:#145c42;--green2:#16734f;--ink:#17372b;--muted:#687c70;--bg:#eef4f0;--line:#dce8df;--white:#fff}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 8% 5%,rgba(22,115,79,.13),transparent 32%),radial-gradient(ellipse at 92% 18%,rgba(20,92,66,.10),transparent 30%),linear-gradient(145deg,#f4f8f5 0%,#eaf2ed 48%,#f7faf8 100%);background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.22;background-image:radial-gradient(rgba(20,92,66,.16) .7px,transparent .7px);background-size:19px 19px}
+header{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(125deg,#0b3829 0%,#145c42 48%,#21845d 100%);box-shadow:0 10px 30px rgba(10,57,39,.18)}
+header::before,header::after{content:"";position:absolute;border:1px solid rgba(255,255,255,.13);border-radius:50%;z-index:-1}
+header::before{width:250px;height:250px;right:-75px;top:-155px}
+header::after{width:190px;height:190px;left:-75px;bottom:-140px}
+header h2{letter-spacing:1.5px;text-shadow:0 2px 12px rgba(0,0,0,.18)}
+.container{position:relative}
+.card{background:rgba(255,255,255,.92);border:1px solid rgba(213,229,218,.9);border-radius:19px;box-shadow:0 8px 24px rgba(24,67,45,.065),0 1px 3px rgba(24,67,45,.04);backdrop-filter:blur(8px);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.card:focus-within{border-color:rgba(22,115,79,.35);box-shadow:0 10px 28px rgba(24,67,45,.09)}
+.menu-grid{gap:12px}
+.menu-item{position:relative;overflow:hidden;background:linear-gradient(145deg,#fff 0%,#eff7f1 100%);border:1px solid #dcebe0;border-radius:17px;box-shadow:0 5px 14px rgba(20,92,66,.055);transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.menu-item::after{content:"";position:absolute;width:62px;height:62px;right:-30px;top:-30px;border-radius:50%;background:rgba(22,115,79,.07)}
+.menu-item:hover{transform:translateY(-3px);background:linear-gradient(145deg,#fff 0%,#e7f4eb 100%);box-shadow:0 10px 22px rgba(20,92,66,.12)}
+.menu-item .ico{filter:drop-shadow(0 2px 2px rgba(20,92,66,.12))}
+.stat{background:linear-gradient(145deg,#f4faf5,#e7f3ea);border:1px solid #dcebe0;box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+.member-card{background:rgba(255,255,255,.94);border-color:#deebe2;box-shadow:0 5px 16px rgba(24,67,45,.045)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#4b9871;box-shadow:0 0 0 3px rgba(22,115,79,.12)}
+button{box-shadow:0 3px 9px rgba(14,82,55,.12);transition:filter .15s ease,transform .15s ease,box-shadow .15s ease}
+button:hover{filter:brightness(1.04);box-shadow:0 5px 13px rgba(14,82,55,.16)}
+button:active{transform:translateY(1px)}
+th{background:linear-gradient(90deg,#edf6ef,#f7fbf8)}
+.bottom-nav{background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-top:1px solid rgba(211,228,217,.9);box-shadow:0 -6px 22px rgba(21,65,43,.06)}
+.bottom-nav button.active{color:#14704c}
+footer{color:#718579}
+@media(max-width:560px){body{background-attachment:scroll}.menu-grid{gap:9px}.menu-item{border-radius:15px;box-shadow:0 4px 12px rgba(20,92,66,.06)}.card{box-shadow:0 5px 16px rgba(24,67,45,.055)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+@media print{body{background:#fff!important}body::before{display:none!important}.card{backdrop-filter:none!important}}
+
 </style>
 
 <script src="https://unpkg.com/lucide@latest"></script>
@@ -413,6 +458,29 @@ header p{
 </section>
 
 
+<section class="card" id="homeCalendar">
+  <div class="section-title"><h3>🕒 সময় ও ক্যালেন্ডার</h3><span class="message">বাংলাদেশ সময়</span></div>
+  <div class="time-calendar">
+    <div class="time-clock" id="rabetaClock">--:--:-- --</div>
+    <div class="time-meta"><strong id="rabetaWeekday">আজকের দিন</strong><br>
+      ইংরেজি: <span id="rabetaEnglishDate">—</span><br>
+      বাংলা: <span id="rabetaBanglaDate">—</span><br>
+      হিজরি: <span id="rabetaHijriDate">—</span>
+    </div>
+  </div>
+  <h4>🕌 আজকের নামাজের সময়সূচী</h4>
+  <p class="message">নির্বাচিত এলাকা: চট্টগ্রাম</p>
+  <div class="prayer-grid" id="rabetaPrayerTimes">
+    <div class="prayer-item"><span>ফজর</span><strong>লোড হচ্ছে…</strong></div>
+    <div class="prayer-item"><span>সূর্যোদয়</span><strong>—</strong></div>
+    <div class="prayer-item"><span>যোহর</span><strong>—</strong></div>
+    <div class="prayer-item"><span>আসর</span><strong>—</strong></div>
+    <div class="prayer-item"><span>মাগরিব</span><strong>—</strong></div>
+    <div class="prayer-item"><span>ইশা</span><strong>—</strong></div>
+  </div>
+  <p class="message">নামাজের সময় স্থানীয় কর্তৃপক্ষের সময়সূচির সঙ্গে মিলিয়ে নেবেন।</p>
+</section>
+
 <section class="card" id="memberMenu">
   <h3>সেবা মেনু</h3>
 
@@ -443,11 +511,6 @@ header p{
       <span>যোগাযোগ</span>
     </div>
 
-    <div class="menu-item" data-target="appCreatorCard">
-      <i data-lucide="code-2" class="digital-icon"></i>
-      <span>অ্যাপ নির্মাতা</span>
-    </div>
-
     <div class="menu-item" data-target="memberProfileArea">
       <i data-lucide="user-round" class="digital-icon"></i>
       <span>আমার প্রোফাইল</span>
@@ -461,7 +524,7 @@ header p{
 
 
 <section class="card" id="accountCard">
-<h3>আমার সঞ্চয়ের হিসাব</h3>
+<div class="section-title"><h3>আমার সঞ্চয়ের হিসাব</h3><button class="light" onclick="printSection('accountCard','সঞ্চয়ের হিসাব')">🖨 প্রিন্ট</button></div>
   <button class="secondary" onclick="showHomePage()">
   ← হোমে ফিরুন
   </button>
@@ -473,7 +536,7 @@ header p{
 </section>
 <!-- এখানে নতুন কোড বসাবে -->
 <section class="card" id="balanceCard">
-  <h3>আমার বর্তমান ব্যালেন্স</h3>
+  <div class="section-title"><h3>আমার বর্তমান ব্যালেন্স</h3><button class="light" onclick="printSection('balanceCard','ব্যালেন্স বিবরণী')">🖨 প্রিন্ট</button></div>
   <button class="secondary" onclick="showHomePage()">
   ← হোমে ফিরুন
   </button>
@@ -486,7 +549,12 @@ header p{
   <button class="secondary" onclick="showHomePage()">
   ← হোমে ফিরুন
   </button>
-  <h3>লেনদেনের বিবরণ</h3>
+  <div class="section-title"><h3>লেনদেনের বিবরণ</h3><button class="light" onclick="printTableSection('recordsCard','লেনদেনের বিবরণ')">🖨 তালিকা প্রিন্ট</button></div>
+  <div id="adminTransactionFilters" class="hidden" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0">
+    <div><label for="transactionSearch">সদস্য আইডি / নাম খুঁজুন</label><input id="transactionSearch" type="search" placeholder="RABETA001 বা নাম"></div>
+    <div><label for="transactionMonth">মাস নির্বাচন</label><input id="transactionMonth" type="month"></div>
+    <div style="align-self:end"><button type="button" class="secondary" id="clearTransactionFilters">ফিল্টার মুছুন</button></div>
+  </div>
   <div class="table-wrap">
     <table>
 <thead>
@@ -507,7 +575,7 @@ header p{
 
 
 <section class="card hidden" id="organizationCard">
-<div class="section-title"><h3>সংগঠনের হিসাব</h3><button class="secondary" onclick="showHomePage()">← হোমে ফিরুন</button></div>
+<div class="section-title"><h3>সংগঠনের হিসাব</h3><button class="secondary" onclick="showHomePage()">← হোমে ফিরুন</button></div><div class="print-toolbar"><button class="light" onclick="printTableSection('organizationCard','সংগঠনের হিসাব ও লেনদেন')">🖨 হিসাব প্রিন্ট</button></div>
 <div class="stats"><div class="stat"><span>মোট আয়</span><strong id="orgIncome">৳ 0</strong></div><div class="stat"><span>মোট ব্যয়</span><strong id="orgExpense">৳ 0</strong></div><div class="stat"><span>বর্তমান তহবিল</span><strong id="orgFund">৳ 0</strong></div></div>
 <div id="orgAdminForm" class="hidden"><h4>আয় / ব্যয়ের তথ্য যোগ করুন</h4><input type="hidden" id="orgEditId">
 <label>তারিখ</label><input type="date" id="orgDate"><label>ধরন</label><select id="orgKind"><option value="income">আয়</option><option value="expense">ব্যয়</option></select>
@@ -516,14 +584,14 @@ header p{
 <h4>সংগঠনের লেনদেনের ইতিহাস</h4><div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>ধরন</th><th>খাত</th><th>পরিমাণ</th><th>বিবরণ</th><th>রসিদ</th><th id="orgActionHead" class="hidden">Action</th></tr></thead><tbody id="orgRecords"></tbody></table></div>
 </section>
 <section class="card hidden" id="sharesCard">
-<div class="section-title"><h3>শেয়ার ব্যবস্থাপনা</h3><button class="secondary" onclick="showHomePage()">← হোমে ফিরুন</button></div>
-<div class="stats"><div class="stat"><span>শেয়ারের মূল্য</span><strong id="sharePriceView">৳ 0</strong></div><div class="stat"><span id="shareQuantityLabel">আমার শেয়ারের সংখ্যা</span><strong id="shareQuantityView">0</strong></div><div class="stat"><span id="shareValueLabel">আমার শেয়ারের মোট টাকা</span><strong id="shareValueView">৳ 0</strong></div></div>
+<div class="section-title"><h3>শেয়ার ব্যবস্থাপনা</h3><button class="secondary" onclick="showHomePage()">← হোমে ফিরুন</button></div><div class="print-toolbar"><button class="light" onclick="printTableSection('sharesCard','শেয়ার ব্যবস্থাপনা ও ইতিহাস')">🖨 শেয়ার হিসাব প্রিন্ট</button></div>
+<div class="stats"><div class="stat"><span>শেয়ারের মূল্য</span><strong id="sharePriceView">৳ 0</strong></div><div class="stat"><span>আমার / মোট শেয়ার</span><strong id="shareQuantityView">0</strong></div><div class="stat"><span>শেয়ারের মোট মূল্য</span><strong id="shareValueView">৳ 0</strong></div></div>
 <div id="shareAdminControls" class="hidden"><h4>শেয়ার সেটিংস</h4><label>প্রতি শেয়ারের মূল্য (টাকা)</label><input type="number" id="sharePriceInput" min="0.01" step="0.01"><button id="saveSharePriceBtn">শেয়ারের মূল্য হালনাগাদ</button><p id="shareSettingsMsg" class="message"></p>
 <h4>শেয়ার লেনদেনের তথ্য যোগ করুন</h4><label>সদস্য</label><select id="shareMemberSelect"></select><label>ধরন</label><select id="shareKind"><option value="purchase">ক্রয়</option><option value="cancellation">বাতিল</option></select><label>শেয়ারের সংখ্যা</label><input type="number" id="shareQuantityInput" min="1" step="1"><label>বিবরণ</label><input id="shareDescription"><button id="saveShareTransactionBtn">শেয়ার লেনদেন সংরক্ষণ</button><p id="shareTransactionMsg" class="message"></p></div>
 <h4 id="shareHistoryTitle">আমার শেয়ারের ইতিহাস</h4><div class="table-wrap"><table><thead><tr><th>তারিখ</th><th>সদস্য</th><th>ধরন</th><th>শেয়ার সংখ্যা</th><th>প্রতি শেয়ারের মূল্য</th><th>মোট মূল্য</th><th>রসিদ</th></tr></thead><tbody id="shareRecords"></tbody></table></div>
 </section>
 <section class="card hidden" id="reportsCard"><div class="section-title"><h3>প্রতিবেদন</h3><button class="secondary" onclick="showHomePage()">← হোমে ফিরুন</button></div>
-<label>সময়কাল</label><select id="reportPeriod"><option value="month">চলতি মাস</option><option value="year">চলতি বছর</option><option value="all">সর্বমোট সময়</option></select><button id="loadReportsBtn">প্রতিবেদন তৈরি করুন</button><div id="reportResults"></div><button class="secondary" id="printReportsBtn">প্রতিবেদন প্রিন্ট করুন</button></section>
+<label>সময়কাল</label><select id="reportPeriod"><option value="month">চলতি মাস</option><option value="year">চলতি বছর</option><option value="all">সর্বমোট সময়</option></select><button id="loadReportsBtn">প্রতিবেদন তৈরি করুন</button><div id="reportResults"></div><button class="secondary" id="printReportsBtn">🖨 প্রতিবেদন প্রিন্ট করুন</button></section>
 <section class="card" id="noticeCard">
   <h3>সংগঠনের নোটিশ</h3>
 <button class="secondary" onclick="showHomePage()">
@@ -554,53 +622,40 @@ header p{
   </button>
 
   <p class="small">
-    প্রয়োজনে অ্যাপ নির্মাতার সঙ্গে যোগাযোগ করুন।
+    প্রয়োজনে সংগঠনের দায়িত্বশীল ব্যক্তির সঙ্গে যোগাযোগ করুন।
   </p>
 
   <div class="contact-section">
-    <div class="contact-item">
-      <strong>মোবাইল</strong>
-      <a href="tel:+8801923606138">+880 1923-606138</a>
-    </div>
 
     <div class="contact-item">
       <strong>Facebook</strong>
-      <a href="https://www.facebook.com/msh.shakawat.h" target="_blank" rel="noopener noreferrer">
+      <a href="https://www.facebook.com/msh.shakawat.h?mibextid=ZbWKwL" target="_blank" rel="noopener">
         ফেসবুক প্রোফাইল
       </a>
     </div>
 
     <div class="contact-item">
-      <strong>ইমেইল</strong>
-      <a href="mailto:msh.hossain.m@gmail.com">msh.hossain.m@gmail.com</a>
+      <strong>WhatsApp</strong>
+      <a href="https://wa.me/qr/UGVHF5DG7ZXMG1?s=v" target="_blank" rel="noopener">
+        হোয়াটসঅ্যাপে যোগাযোগ
+      </a>
     </div>
+
+    <div class="contact-item">
+      <strong>মোবাইল</strong>
+      <a href="tel:+8801923606138">+8801923606138</a>
+    </div>
+
+    <div class="contact-item">
+      <strong>ইমেইল</strong>
+      <a href="mailto:m.s.mediamatarbari@gmail.com">
+        m.s.mediamatarbari@gmail.com
+      </a>
+    </div>
+
   </div>
 </section>
 
-<section class="card hidden" id="appCreatorCard">
-  <h3>অ্যাপ নির্মাতা</h3>
-  <button class="secondary" onclick="showHomePage()">
-    ← হোমে ফিরুন
-  </button>
-  <div class="contact-section">
-    <div class="contact-item">
-      <strong>অ্যাপ নির্মাতা</strong>
-      <span>MOHAMMAD SHAKAWAT HOSSAIN</span>
-    </div>
-    <div class="contact-item">
-      <strong>মোবাইল</strong>
-      <a href="tel:+8801923606138">+880 1923-606138</a>
-    </div>
-    <div class="contact-item">
-      <strong>Facebook</strong>
-      <a href="https://www.facebook.com/msh.shakawat.h" target="_blank" rel="noopener noreferrer">ফেসবুক প্রোফাইল</a>
-    </div>
-    <div class="contact-item">
-      <strong>ইমেইল</strong>
-      <a href="mailto:msh.hossain.m@gmail.com">msh.hossain.m@gmail.com</a>
-    </div>
-  </div>
-</section>
 
 <section id="admin" class="hidden">
   <button class="secondary" onclick="showHomePage()">
@@ -618,7 +673,16 @@ header p{
 
 <div class="card"><h3>সদস্যের পাসওয়ার্ড রিসেট</h3><label>সদস্য নির্বাচন</label><select id="resetMemberId"></select><label>নতুন পাসওয়ার্ড</label><input id="resetPassword" type="password"><button id="resetPasswordBtn">পাসওয়ার্ড পরিবর্তন</button><p id="resetMsg" class="message"></p></div>
 
-<div class="card"><h3>সদস্যের জমা/উত্তোলন যোগ করুন</h3><label>সদস্য নির্বাচন</label><select id="memberId"></select><label>পরিমাণ</label><input id="amount" type="number" min="1"><label>লেনদেনের ধরন</label><select id="kind"><option value="জমা">জমা</option><option value="উত্তোলন">উত্তোলন</option></select><label>বিবরণ</label><input id="note" placeholder="যেমন: মাসিক সঞ্চয়"><button id="transactionBtn">লেনদেন সংরক্ষণ</button><p id="adminMsg" class="message"></p></div>
+<div class="card"><h3>সদস্যের জমা/উত্তোলন যোগ করুন</h3>
+<label>সদস্য নির্বাচন</label><select id="memberId"></select>
+<label>শেয়ারের সংখ্যা (১–৫)</label><select id="transactionShareQty"><option value="1">১টি</option><option value="2">২টি</option><option value="3">৩টি</option><option value="4">৪টি</option><option value="5">৫টি</option></select>
+<label>পরিমাণ (শেয়ার × ৳২,০০০)</label><input id="amount" type="number" min="2000" step="2000" readonly>
+<label>তারিখ</label><input id="transactionDate" type="date">
+<label>লেনদেনের ধরন</label><select id="kind"><option value="জমা">জমা</option><option value="উত্তোলন">উত্তোলন</option></select>
+<label>জরিমানা (টাকা)</label><input id="transactionFine" type="number" min="0" step="1" value="0">
+<label>পেমেন্ট পদ্ধতি</label><select id="paymentMethod"><option value="Cash">Cash</option><option value="Nagad">Nagad</option><option value="bKash">bKash</option><option value="Rocket">Rocket</option><option value="Bank">Bank</option></select>
+<label>বিবরণ</label><input id="note" placeholder="যেমন: মাসিক সঞ্চয়">
+<button id="transactionBtn">লেনদেন সংরক্ষণ</button><p id="adminMsg" class="message"></p></div>
 
 <div class="card"><h3>সদস্যদের প্রোফাইল সম্পাদনা</h3><div id="adminProfiles">লোড হচ্ছে...</div></div>
 <div class="card hidden" id="adminEditCard">
@@ -897,6 +961,7 @@ async function loadDashboard() {
 
 function showHomePage() {
   const homeItems = [
+    "homeCalendar",
     "memberMenu"
   ];
 
@@ -907,7 +972,6 @@ function showHomePage() {
     "recordsCard",
     "noticeCard",
     "helpCard",
-    "appCreatorCard",
     "organizationCard",
     "sharesCard",
     "reportsCard",
@@ -940,6 +1004,7 @@ function openServicePage(id) {
   }
 
   const pages = [
+    "homeCalendar",
     "memberMenu",
     "memberProfileArea",
     "accountCard",
@@ -947,7 +1012,6 @@ function openServicePage(id) {
     "recordsCard",
     "noticeCard",
     "helpCard",
-    "appCreatorCard",
     "organizationCard",
     "sharesCard",
     "reportsCard",
@@ -1319,147 +1383,56 @@ async function addNotice() {
 
 async function loadTransactions() {
   const records = $("records");
-  let membersMap = {};
-
-  if (currentRole === "admin") {
-    const { data: members, error } = await supabaseClient
-      .from("profiles")
-      .select("id, member_id, full_name")
-      .eq("role", "member");
-
-    if (error) {
-      records.innerHTML =
-        "<tr><td colspan='6'>সদস্যের তথ্য পাওয়া যায়নি: " +
-        escapeHTML(error.message) +
-        "</td></tr>";
-      return;
-    }
-
-    (members || []).forEach(member => {
-      membersMap[member.id] =
-        member.member_id + " - " + member.full_name;
-    });
+  let membersMap = {}, memberCodeMap = {};
+  const isAdmin = currentRole === "admin";
+  $("adminTransactionFilters")?.classList.toggle("hidden", !isAdmin);
+  if (isAdmin) {
+    const { data: members, error } = await supabaseClient.from("profiles")
+      .select("id, member_id, full_name").eq("role", "member");
+    if (error) { records.innerHTML = "<tr><td colspan='7'>সদস্যের তথ্য পাওয়া যায়নি: " + escapeHTML(error.message) + "</td></tr>"; return; }
+    (members || []).forEach(m => { membersMap[m.id] = (m.member_id || "") + " - " + (m.full_name || ""); memberCodeMap[m.id] = m.member_id || ""; });
   }
-
-  let query = supabaseClient
-    .from("transactions")
-    .select("*")
-    .order("entry_date", {
-      ascending: false
-    });
-
-  if (currentRole !== "admin") {
-    query = query.eq("member_id", currentUser.id);
-  }
-
+  let query = supabaseClient.from("transactions").select("*").order("entry_date", {ascending:false});
+  if (!isAdmin) query = query.eq("member_id", currentUser.id);
   const { data, error } = await query;
-
-  if (error) {
-    records.innerHTML =
-      "<tr><td colspan='6'>তথ্য লোড হয়নি: " +
-      escapeHTML(error.message) +
-      "</td></tr>";
-    return;
-  }
-
-  let deposit = 0;
-  let withdraw = 0;
-
+  if (error) { records.innerHTML = "<tr><td colspan='7'>তথ্য লোড হয়নি: " + escapeHTML(error.message) + "</td></tr>"; return; }
+  let deposit = 0, withdraw = 0;
   records.innerHTML = "";
-
-  $("memberHead").classList.toggle(
-    "hidden",
-    currentRole !== "admin"
-  );
-
-  $("adminActionHead").classList.toggle(
-    "hidden",
-    currentRole !== "admin"
-  );
-
-  (data || []).forEach(item => {
-    const amount = Number(item.amount || 0);
-    const type = String(item.kind || "")
-      .trim()
-      .toLowerCase();
-
+  $("memberHead").classList.toggle("hidden", !isAdmin);
+  $("adminActionHead").classList.toggle("hidden", !isAdmin);
+  let rows = data || [];
+  if (isAdmin) {
+    rows.sort((a,b) => {
+      const ac = memberCodeMap[a.member_id] || "", bc = memberCodeMap[b.member_id] || "";
+      const an = Number((ac.match(/(\d+)$/) || [0,0])[1]), bn = Number((bc.match(/(\d+)$/) || [0,0])[1]);
+      return an - bn || String(b.entry_date||"").localeCompare(String(a.entry_date||""));
+    });
+    const search = ($("transactionSearch")?.value || "").trim().toLowerCase();
+    const month = $("transactionMonth")?.value || "";
+    rows = rows.filter(item => {
+      const code = memberCodeMap[item.member_id] || "", name = membersMap[item.member_id] || "";
+      return (!search || code.toLowerCase().includes(search) || name.toLowerCase().includes(search)) && (!month || String(item.entry_date||"").startsWith(month));
+    });
+  }
+  rows.forEach(item => {
+    const amount = Number(item.amount || 0), type = String(item.kind || "").trim().toLowerCase();
     if (type === "deposit") deposit += amount;
     if (type === "withdrawal") withdraw += amount;
-
-    const date = item.entry_date
-      ? new Date(
-          item.entry_date + "T00:00:00"
-        ).toLocaleDateString("bn-BD")
-      : "";
-
-    const displayType = {
-      deposit: "জমা",
-      withdrawal: "উত্তোলন",
-      fee: "ফি",
-      expense: "খরচ",
-      fine: "জরিমানা"
-    }[type] || "অনির্ধারিত";
-
+    const date = item.entry_date ? new Date(item.entry_date + "T00:00:00").toLocaleDateString("bn-BD") : "";
+    const displayType = {deposit:"জমা",withdrawal:"উত্তোলন",fee:"ফি",expense:"খরচ",fine:"জরিমানা"}[type] || "অনির্ধারিত";
     const tr = document.createElement("tr");
-
-    if (currentRole === "admin") {
-      const memberCell = document.createElement("td");
-      memberCell.textContent =
-        membersMap[item.member_id] || "সদস্য পাওয়া যায়নি";
-      tr.appendChild(memberCell);
-    }
-
-    [
-      date,
-      displayType,
-      taka(amount),
-      item.description || ""
-    ].forEach(value => {
-      const td = document.createElement("td");
-      td.textContent = value;
-      tr.appendChild(td);
-    });
-
-    const receiptTd = document.createElement("td");
-    const receiptBtn = document.createElement("button");
-    receiptBtn.textContent = "Print";
-    receiptBtn.className = "light";
-    receiptBtn.onclick = () => printRabetaReceipt({
-      title: displayType, date: item.entry_date, amount,
-      receipt: item.receipt_number || item.id, description: item.description
-    });
-    receiptTd.appendChild(receiptBtn);
-    tr.appendChild(receiptTd);
-
-    if (currentRole === "admin") {
-      const td = document.createElement("td");
-
-      const editBtn = document.createElement("button");
-      editBtn.textContent = "সম্পাদনা";
-      editBtn.onclick = () =>
-        editTransaction(
-          item.id,
-          amount,
-          item.description || ""
-        );
-
-      const deleteBtn = document.createElement("button");
-      deleteBtn.textContent = "মুছে ফেলুন";
-      deleteBtn.className = "danger";
-      deleteBtn.onclick = () =>
-        deleteTransaction(item.id);
-
-      td.append(editBtn, deleteBtn);
-      tr.appendChild(td);
-    }
-
+    if (isAdmin) { const td=document.createElement("td"); td.textContent=membersMap[item.member_id] || "সদস্য পাওয়া যায়নি"; tr.appendChild(td); }
+    [date, displayType, taka(amount), item.description || ""].forEach(v => { const td=document.createElement("td"); td.textContent=v; tr.appendChild(td); });
+    const receiptTd=document.createElement("td"), receiptBtn=document.createElement("button");
+    receiptBtn.textContent="Print"; receiptBtn.className="light";
+    receiptBtn.onclick=()=>printRabetaReceipt({title:displayType,date:item.entry_date,amount,receipt:item.receipt_number||item.id,description:item.description,fine:item.fine,paymentMethod:item.payment_method,member:membersMap[item.member_id]||currentProfile?.member_id||currentProfile?.full_name||""});
+    receiptTd.appendChild(receiptBtn); tr.appendChild(receiptTd);
+    if (isAdmin) { const td=document.createElement("td"), eb=document.createElement("button"), db=document.createElement("button"); eb.textContent="সম্পাদনা"; eb.onclick=()=>editTransaction(item.id,amount,item.description||""); db.textContent="মুছে ফেলুন"; db.className="danger"; db.onclick=()=>deleteTransaction(item.id); td.append(eb,db); tr.appendChild(td); }
     records.appendChild(tr);
   });
-
-  $("totalDeposit").textContent = taka(deposit);
-  $("totalWithdraw").textContent = taka(withdraw);
-  $("balance").textContent = taka(deposit - withdraw);
-  $("balanceOnly").textContent = taka(deposit - withdraw);
+  if (!rows.length) records.innerHTML = "<tr><td colspan='7'>কোনো লেনদেন পাওয়া যায়নি।</td></tr>";
+  $("totalDeposit").textContent=taka(deposit); $("totalWithdraw").textContent=taka(withdraw);
+  $("balance").textContent=taka(deposit-withdraw); $("balanceOnly").textContent=taka(deposit-withdraw);
 }
 
 async function editTransaction(id, oldAmount, oldDescription) {
@@ -1674,66 +1647,27 @@ async function resetMemberPassword() {
 
 
 async function addTransaction() {
-  if (currentRole !== "admin") {
-    showMessage("adminMsg", "শুধু অ্যাডমিন লেনদেন যোগ করতে পারবেন।", "error");
-    return;
-  }
-
-  const memberId = $("memberId")?.value;
-  const amount = Number($("amount")?.value);
-  const kindValue = $("kind")?.value;
-  const description = $("note")?.value.trim() || "";
-
-  if (!memberId || !Number.isFinite(amount) || amount <= 0) {
-    showMessage("adminMsg", "সদস্য ও সঠিক পরিমাণ দিন।", "error");
-    return;
-  }
-
-  if (!["জমা", "উত্তোলন"].includes(kindValue)) {
-    showMessage("adminMsg", "লেনদেনের ধরন নির্বাচন করুন।", "error");
-    return;
-  }
-
-  const btn = $("transactionBtn");
-  if (btn) btn.disabled = true;
-
+  if (currentRole !== "admin") { showMessage("adminMsg", "শুধু অ্যাডমিন লেনদেন যোগ করতে পারবেন।", "error"); return; }
+  const memberId=$("memberId")?.value, amount=Number($("amount")?.value), kindValue=$("kind")?.value;
+  const description=$("note")?.value.trim()||"", entryDate=$("transactionDate")?.value;
+  const fine=Number($("transactionFine")?.value||0), shareQty=Number($("transactionShareQty")?.value||1);
+  const paymentMethod=$("paymentMethod")?.value||"Cash";
+  if(!memberId || !Number.isFinite(amount) || amount<=0 || !entryDate || !Number.isFinite(fine) || fine<0 || !Number.isInteger(shareQty) || shareQty<1 || shareQty>5){showMessage("adminMsg","সদস্য, তারিখ ও সঠিক লেনদেনের তথ্য দিন।","error");return;}
+  if(!["জমা","উত্তোলন"].includes(kindValue)){showMessage("adminMsg","লেনদেনের ধরন নির্বাচন করুন।","error");return;}
+  const btn=$("transactionBtn"); if(btn)btn.disabled=true;
   try {
-    const entryDate = new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Asia/Dhaka",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit"
-    }).format(new Date());
-
-    const { error } = await supabaseClient
-      .from("transactions")
-      .insert({
-        member_id: memberId,
-        entry_date: entryDate,
-        kind: kindValue === "জমা" ? "deposit" : "withdrawal",
-        amount: amount,
-        description: description,
-        created_by: currentUser.id
-      });
-
-    if (error) throw error;
-
-    showMessage("adminMsg", "লেনদেন সফলভাবে সংরক্ষণ হয়েছে।", "success");
-
-    $("amount").value = "";
-    $("note").value = "";
-
+    const {error}=await supabaseClient.from("transactions").insert({
+      member_id:memberId, entry_date:entryDate, kind:kindValue==="জমা"?"deposit":"withdrawal",
+      amount, share_quantity:shareQty, fine, payment_method:paymentMethod,
+      description, created_by:currentUser.id
+    });
+    if(error)throw error;
+    showMessage("adminMsg","লেনদেন সফলভাবে সংরক্ষণ হয়েছে।","success");
+    $("note").value=""; $("transactionFine").value="0";
     await loadTransactions();
-
-  } catch (error) {
-    console.error("Transaction Error:", error);
-    showMessage("adminMsg", "লেনদেন সংরক্ষণ হয়নি: " + error.message, "error");
-
-  } finally {
-    if (btn) btn.disabled = false;
-  }
+  } catch(error) { console.error("Transaction Error:",error); showMessage("adminMsg","লেনদেন সংরক্ষণ হয়নি: "+error.message,"error"); }
+  finally { if(btn)btn.disabled=false; }
 }
-
 
 // ------------------------------
 // অ্যাডমিন: প্রোফাইল তালিকা
@@ -1988,14 +1922,8 @@ async function loadShareData(){
     const td=document.createElement("td"),b=document.createElement("button");b.textContent="Print";b.className="light";
     b.onclick=()=>printRabetaReceipt({title:"Share "+row.kind,date:row.entry_date,amount:qty*unit,quantity:qty,unitPrice:unit,receipt:row.receipt_number||row.id,description:row.description});td.appendChild(b);tr.appendChild(td);body.appendChild(tr);
   });
-  // Members see only their own net shares and value; admins see the organization-wide totals.
-  const isAdmin=currentRole==="admin";
-  const visibleQuantity=isAdmin?total:my;
-  $("shareQuantityLabel").textContent=isAdmin?"সবার মোট শেয়ার সংখ্যা":"আমার শেয়ারের সংখ্যা";
-  $("shareValueLabel").textContent=isAdmin?"সবার শেয়ারের মোট টাকা":"আমার শেয়ারের মোট টাকা";
-  $("shareQuantityView").textContent=String(visibleQuantity);
-  $("shareValueView").textContent=taka(visibleQuantity*price);
-  $("shareHistoryTitle").textContent=isAdmin?"সকল সদস্যের শেয়ার লেনদেন":"আমার শেয়ারের ইতিহাস";
+  $("shareQuantityView").textContent=String(currentRole==="admin"?total:my);$("shareValueView").textContent=taka((currentRole==="admin"?total:my)*price);
+  $("shareHistoryTitle").textContent=currentRole==="admin"?"সকল শেয়ার লেনদেন":"আমার শেয়ারের ইতিহাস";
   if(currentRole==="admin"){
     const {data:members,error:me}=await supabaseClient.from("profiles").select("id,member_id,full_name").eq("role","member").order("member_id");
     const select=$("shareMemberSelect");select.innerHTML='<option value="">Select member</option>';
@@ -2021,11 +1949,45 @@ async function saveShareTransaction(){
   if(error)showMessage("shareTransactionMsg",error.message,"error");else{showMessage("shareTransactionMsg","Share transaction saved.");$("shareQuantityInput").value="";$("shareDescription").value="";await loadShareData();}
 }
 
+// Print selected section/table as a clean A4 document
+function printSection(sectionId,title){
+  const el=$(sectionId); if(!el){alert("প্রিন্ট করার তথ্য পাওয়া যায়নি।");return;}
+  const clone=el.cloneNode(true);clone.querySelectorAll("button,.no-print").forEach(x=>x.remove());
+  openRabetaPrint(title,clone.innerHTML);
+}
+function printTableSection(sectionId,title){
+  const el=$(sectionId);if(!el){alert("প্রিন্ট করার তথ্য পাওয়া যায়নি।");return;}
+  const clone=el.cloneNode(true);clone.querySelectorAll("button,.no-print,#adminTransactionFilters,#orgAdminForm,#shareAdminControls").forEach(x=>x.remove());
+  openRabetaPrint(title,clone.innerHTML);
+}
+function openRabetaPrint(title,content){
+  const w=window.open("","_blank","width=900,height=750");if(!w){alert("প্রিন্ট করতে Pop-up অনুমতি দিন।");return;}
+  w.document.write(`<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>${escapeHTML(title)}</title><style>body{font-family:Arial,'Noto Sans Bengali',sans-serif;color:#173b2b;padding:22px}h1,h2,h3{text-align:center;color:#145c42}p{line-height:1.6}.table-wrap{overflow:visible}table{width:100%;border-collapse:collapse;font-size:11px}th,td{border:1px solid #ccd8cf;padding:7px;text-align:left}th{background:#edf5ef}.stat{border:1px solid #ddd;padding:10px;margin:5px}.stats{display:flex;gap:8px}.hidden{display:none!important}.print-footer{margin-top:40px;display:flex;justify-content:space-between}.signature{border-top:1px solid #555;padding-top:6px;width:180px;text-align:center}@page{size:A4;margin:14mm}@media print{button{display:none!important}}</style></head><body><h2>RABETA BUSINESS FORUM</h2><h3>${escapeHTML(title)}</h3><p>প্রিন্টের তারিখ: ${new Date().toLocaleString("bn-BD",{timeZone:"Asia/Dhaka"})}</p>${content}<div class="print-footer"><div class="signature">প্রস্তুতকারীর স্বাক্ষর</div><div class="signature">অনুমোদনকারীর স্বাক্ষর</div></div><script>window.onload=()=>window.print();<\/script></body></html>`);w.document.close();
+}
+function updateRabetaClock(){
+  const now=new Date();const fmt=(opts)=>new Intl.DateTimeFormat("bn-BD",{timeZone:"Asia/Dhaka",...opts}).format(now);
+  const clock=$("rabetaClock");if(clock){const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Dhaka",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h12"}).formatToParts(now);const get=(type)=>parts.find(p=>p.type===type)?.value||"";clock.textContent=`${get("hour")}:${get("minute")}:${get("second")} ${get("dayPeriod").toUpperCase()}`;}
+  const weekday=$("rabetaWeekday");if(weekday)weekday.textContent="আজ "+fmt({weekday:"long"});
+  const en=$("rabetaEnglishDate");if(en)en.textContent=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Dhaka",day:"numeric",month:"long",year:"numeric"}).format(now);
+  const bn=$("rabetaBanglaDate");if(bn){try{bn.textContent=new Intl.DateTimeFormat("bn-BD-u-ca-beng",{timeZone:"Asia/Dhaka",day:"numeric",month:"long",year:"numeric"}).format(now);}catch(e){bn.textContent=fmt({day:"numeric",month:"long",year:"numeric"});}}
+  const hijri=$("rabetaHijriDate");if(hijri){try{hijri.textContent=new Intl.DateTimeFormat("bn-BD-u-ca-islamic-umalqura",{timeZone:"Asia/Dhaka",day:"numeric",month:"long",year:"numeric"}).format(now);}catch(e){hijri.textContent="ডিভাইসে হিজরি ক্যালেন্ডার সমর্থিত নয়";}}
+}
+async function loadRabetaPrayerTimes(){
+  const area=$("rabetaPrayerTimes");if(!area)return;
+  try{
+    const date=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Dhaka",day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date()).replaceAll("/","-");
+    const response=await fetch(`https://api.aladhan.com/v1/timingsByCity/${date}?city=Chittagong&country=Bangladesh&method=1`);
+    if(!response.ok)throw new Error("সময়সূচী পাওয়া যায়নি");const json=await response.json();const t=json?.data?.timings;if(!t)throw new Error("সময়সূচী পাওয়া যায়নি");
+    const items=[["ফজর",t.Fajr],["সূর্যোদয়",t.Sunrise],["যোহর",t.Dhuhr],["আসর",t.Asr],["মাগরিব",t.Maghrib],["ইশা",t.Isha]];
+    area.innerHTML=items.map(([n,v])=>`<div class="prayer-item"><span>${n}</span><strong>${escapeHTML(String(v||"—").split(" ")[0])}</strong></div>`).join("");
+  }catch(e){area.innerHTML='<p class="message">নামাজের সময়সূচী লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।</p>';console.warn(e);}
+}
+
 // Receipts and reports
 function printRabetaReceipt(info){
   const w=window.open("","_blank","width=700,height=750");if(!w){alert("Allow pop-ups to print receipts.");return;}
-  const rows=[["Date",info.date||""],["Receipt No.",info.receipt||"—"],["Amount",taka(info.amount)],["Quantity",info.quantity??"—"],["Unit Price",info.unitPrice?taka(info.unitPrice):"—"],["Category",info.category||"—"],["Description",info.description||"—"]];
-  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>RABETA Receipt</title><style>body{font-family:Arial;padding:30px;color:#173b2b}h2{text-align:center}.box{border:1px solid #777;padding:20px;margin-top:25px}table{width:100%;border-collapse:collapse}td{padding:10px;border-bottom:1px solid #ddd}.foot{text-align:center;margin-top:35px}</style></head><body><h2>RABETA BUSINESS FORUM</h2><p style="text-align:center">Official Transaction Receipt</p><div class="box"><h3>${escapeHTML(info.title||"Receipt")}</h3><table>${rows.map(([k,v])=>`<tr><td><b>${escapeHTML(k)}</b></td><td>${escapeHTML(v)}</td></tr>`).join("")}</table></div><p class="foot">RABETA Business Forum</p><script>window.onload=()=>window.print();<\/script></body></html>`);w.document.close();
+  const rows=[["তারিখ",info.date||""],["রসিদ নম্বর",info.receipt||"—"],["লেনদেনের ধরন",info.title||"—"],["পরিমাণ",taka(info.amount)],["শেয়ারের সংখ্যা",info.quantity??"—"],["প্রতি শেয়ারের মূল্য",info.unitPrice?taka(info.unitPrice):"—"],["জরিমানা",info.fine!=null?taka(info.fine):"—"],["পেমেন্ট পদ্ধতি",info.paymentMethod||"—"],["খাত",info.category||"—"],["বিবরণ",info.description||"—"]];
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>RABETA Receipt</title><style>body{font-family:Arial;padding:30px;color:#173b2b}h2{text-align:center}.box{border:1px solid #777;padding:20px;margin-top:25px}table{width:100%;border-collapse:collapse}td{padding:10px;border-bottom:1px solid #ddd}.foot{text-align:center;margin-top:35px}</style></head><body><h2>RABETA BUSINESS FORUM</h2><p style="text-align:center">Official Transaction Receipt</p>${info.member?`<p style="text-align:center">সদস্য: ${escapeHTML(info.member)}</p>`:""}<div class="box"><h3>${escapeHTML(info.title||"Receipt")}</h3><table>${rows.map(([k,v])=>`<tr><td><b>${escapeHTML(k)}</b></td><td>${escapeHTML(v)}</td></tr>`).join("")}</table></div><p class="foot">RABETA Business Forum</p><script>window.onload=()=>window.print();<\/script></body></html>`);w.document.close();
 }
 async function generateReports(){
   if(currentRole!=="admin")return;
@@ -2295,7 +2257,14 @@ if ("serviceWorker" in navigator) {
 // ওয়েবসাইট চালু
 // ------------------------------
 
+const rabetaQty=$("transactionShareQty"),rabetaAmount=$("amount"),rabetaDateInput=$("transactionDate");
+function updateRabetaShareAmount(){if(rabetaQty&&rabetaAmount)rabetaAmount.value=Number(rabetaQty.value||1)*2000;}
+rabetaQty?.addEventListener("change",updateRabetaShareAmount);updateRabetaShareAmount();
+if(rabetaDateInput&&!rabetaDateInput.value)rabetaDateInput.value=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+$("transactionSearch")?.addEventListener("input",loadTransactions);$("transactionMonth")?.addEventListener("change",loadTransactions);$("clearTransactionFilters")?.addEventListener("click",()=>{$("transactionSearch").value="";$("transactionMonth").value="";loadTransactions();});
+
 setupEventListeners();
+updateRabetaClock();setInterval(updateRabetaClock,1000);loadRabetaPrayerTimes();
 initialize();
       
   
