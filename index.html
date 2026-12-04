@@ -458,35 +458,28 @@ footer{color:#718579}
 </section>
 
 
-<!-- Clock, Calendar and Prayer Times -->
-<section class="card" id="timeCalendarPrayerCard">
-
-  <h3>🕒 সময় ও ক্যালেন্ডার</h3>
-
-  <div class="time-display">
-    <div id="liveClock">00:00:00</div>
-    <p>বাংলাদেশ সময়</p>
-  </div>
-
-  <div class="calendar-display">
-    <p id="weekdayDate">আজকের দিন লোড হচ্ছে...</p>
-    <p id="englishDate">ইংরেজি তারিখ লোড হচ্ছে...</p>
-    <p id="banglaDate">বাংলা তারিখ লোড হচ্ছে...</p>
-    <p id="hijriDate">হিজরি তারিখ লোড হচ্ছে...</p>
-  </div>
-
-  <div class="prayer-section">
-    <h3>🕌 আজকের নামাজের সময়সূচী</h3>
-
-    <p id="prayerLocationStatus">নির্বাচিত এলাকা: চট্টগ্রাম</p>
-
-    <div id="prayerTimes">
-      <p>নামাজের সময়সূচী লোড হওয়ার অপেক্ষায়...</p>
+<section class="card" id="homeCalendar">
+  <div class="section-title"><h3>🕒 সময় ও ক্যালেন্ডার</h3><span class="message">বাংলাদেশ সময়</span></div>
+  <div class="time-calendar">
+    <div class="time-clock" id="rabetaClock">--:--:-- --</div>
+    <div class="time-meta"><strong id="rabetaWeekday">আজকের দিন</strong><br>
+      ইংরেজি: <span id="rabetaEnglishDate">—</span><br>
+      বাংলা: <span id="rabetaBanglaDate">—</span><br>
+      হিজরি: <span id="rabetaHijriDate">—</span>
     </div>
   </div>
-
+  <h4>🕌 আজকের নামাজের সময়সূচী</h4>
+  <p class="message">নির্বাচিত এলাকা: চট্টগ্রাম</p>
+  <div class="prayer-grid" id="rabetaPrayerTimes">
+    <div class="prayer-item"><span>ফজর</span><strong>লোড হচ্ছে…</strong></div>
+    <div class="prayer-item"><span>সূর্যোদয়</span><strong>—</strong></div>
+    <div class="prayer-item"><span>যোহর</span><strong>—</strong></div>
+    <div class="prayer-item"><span>আসর</span><strong>—</strong></div>
+    <div class="prayer-item"><span>মাগরিব</span><strong>—</strong></div>
+    <div class="prayer-item"><span>ইশা</span><strong>—</strong></div>
+  </div>
+  <p class="message">নামাজের সময় স্থানীয় কর্তৃপক্ষের সময়সূচির সঙ্গে মিলিয়ে নেবেন।</p>
 </section>
-  
 
 <section class="card" id="memberMenu">
   <h3>সেবা মেনু</h3>
@@ -524,17 +517,11 @@ footer{color:#718579}
     </div>
     <div class="menu-item hidden" id="adminMenuItem" data-target="admin">
   <i data-lucide="shield-check" class="digital-icon"></i>
-          <span>অ্যাডমিন প্যানেল</span>
-        <span id="adminServiceArrow" aria-hidden="true">⌄</span>
-      </button>
-      <div class="admin-submenu hidden" id="adminServiceSubmenu">
-        <button type="button" class="admin-submenu-item" id="adminCreateMenuItem" data-target="adminCreateMemberPage"><i data-lucide="user-plus"></i> সদস্য অ্যাকাউন্ট তৈরি</button>
-        <button type="button" class="admin-submenu-item" id="adminResetMenuItem" data-target="adminResetPasswordPage"><i data-lucide="key-round"></i> সদস্যের পাসওয়ার্ড রিসেট</button>
-        <button type="button" class="admin-submenu-item" id="adminTransactionMenuItem" data-target="adminTransactionPage"><i data-lucide="wallet"></i> সদস্যের জমা/উত্তোলন যোগ</button>
-        <button type="button" class="admin-submenu-item" id="adminProfilesMenuItem" data-target="adminMemberProfilesPage"><i data-lucide="users"></i> সদস্যদের প্রোফাইল সম্পাদনা</button>
-      </div>
+  <span>অ্যাডমিন প্যানেল</span>
     </div>
+  </div>
 </section>
+
 
 <section class="card" id="accountCard">
 <div class="section-title"><h3>আমার সঞ্চয়ের হিসাব</h3><button class="light" onclick="printSection('accountCard','সঞ্চয়ের হিসাব')">🖨 প্রিন্ট</button></div>
