@@ -1681,52 +1681,102 @@ async function resetMemberPassword() {
 // ------------------------------
 
 
+
 async function addTransaction() {
   if (currentRole !== "admin") {
-    showMessage("adminMsg", "শুধু অ্যাডমিন লেনদেন যোগ করতে পারবেন।", "error"); return;
+    showMessage("adminMsg", "শুধু অ্যাডমিন লেনদেন যোগ করতে পারবেন।", "error");
+    return;
   }
+
   const memberId = $("memberId")?.value;
-  const amount = Number($("amount")?.value);
   const fine = Number($("transactionFine")?.value || 0);
   const kindValue = $("kind")?.value;
   const shareQuantity = Number($("transactionShareQuantity")?.value || 1);
   const paymentMethod = $("transactionPaymentMethod")?.value || "not_specified";
   const category = $("transactionCategory")?.value || "other";
   const description = $("note")?.value.trim() || "";
-  if (!memberId || !Number.isFinite(amount) || amount <= 0) {
-    showMessage("adminMsg", "সদস্য ও সঠিক পরিমাণ দিন।", "error"); return;
+
+  // প্রতি শেয়ারের মূল্য ২০০০ টাকা
+  const unitSharePrice = 2000;
+
+  // স্বয়ংক্রিয় হিসাব
+  const shareAmount = shareQuantity * unitSharePrice;
+  const amount = shareAmount + fine;
+
+  if (!memberId) {
+    showMessage("adminMsg", "সদস্য নির্বাচন করুন।", "error");
+    return;
   }
-  if (!Number.isFinite(fine) || fine < 0) {
-    showMessage("adminMsg", "জরিমানার সঠিক পরিমাণ দিন।", "error"); return;
-  }
+
   if (!Number.isInteger(shareQuantity) || shareQuantity < 1 || shareQuantity > 5) {
-    showMessage("adminMsg", "শেয়ারের পরিমাণ ১ থেকে ৫-এর মধ্যে হতে হবে।", "error"); return;
+    showMessage("adminMsg", "শেয়ারের সংখ্যা ১ থেকে ৫-এর মধ্যে হতে হবে।", "error");
+    return;
   }
+
+  if (!Number.isFinite(fine) || fine < 0) {
+    showMessage("adminMsg", "জরিমানার সঠিক পরিমাণ দিন।", "error");
+    return;
+  }
+
   if (!["জমা", "উত্তোলন"].includes(kindValue)) {
-    showMessage("adminMsg", "লেনদেনের ধরন নির্বাচন করুন।", "error"); return;
+    showMessage("adminMsg", "লেনদেনের ধরন নির্বাচন করুন।", "error");
+    return;
   }
-  const btn = $("transactionBtn"); if (btn) btn.disabled = true;
+
+  const btn = $("transactionBtn");
+  if (btn) btn.disabled = true;
+
   try {
     const entryDate = rabetaDate();
-    const receiptNumber = "RB-" + (typeof crypto !== "undefined" && crypto.randomUUID
-      ? crypto.randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase()
-      : Math.random().toString(16).slice(2, 12).toUpperCase());
-    const { error } = await supabaseClient.from("transactions").insert({
-      member_id: memberId, entry_date: entryDate,
-      kind: kindValue === "জমা" ? "deposit" : "withdrawal",
-      amount, description, created_by: currentUser.id,
-      receipt_number: receiptNumber, share_quantity: shareQuantity,
-      fine, payment_method: paymentMethod, category
-    });
+
+    const receiptNumber = "RB-" + (
+      typeof crypto !== "undefined" && crypto.randomUUID
+        ? crypto.randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase()
+        : Math.random().toString(16).slice(2, 12).toUpperCase()
+    );
+
+    const { error } = await supabaseClient
+      .from("transactions")
+      .insert({
+        member_id: memberId,
+        entry_date: entryDate,
+        kind: kindValue === "জমা" ? "deposit" : "withdrawal",
+        amount: amount,
+        description: description,
+        created_by: currentUser.id,
+        receipt_number: receiptNumber,
+        share_quantity: shareQuantity,
+        fine: fine,
+        payment_method: paymentMethod,
+        category: category
+      });
+
     if (error) throw error;
-    showMessage("adminMsg", "লেনদেন সফলভাবে সংরক্ষণ হয়েছে। রসিদ নম্বর: " + receiptNumber, "success");
-    $("amount").value = ""; $("transactionFine").value = "0";
-    $("transactionShareQuantity").value = "1"; $("note").value = "";
+
+    showMessage(
+      "adminMsg",
+      "লেনদেন সফলভাবে সংরক্ষিত হয়েছে। সর্বমোট: " +
+      amount.toLocaleString("en-US") +
+      " টাকা। রসিদ: " + receiptNumber,
+      "success"
+    );
+
+    $("transactionFine").value = "0";
+    $("transactionShareQuantity").value = "1";
+    $("note").value = "";
+
     await loadTransactions();
+
   } catch (error) {
     console.error("Transaction Error:", error);
-    showMessage("adminMsg", "লেনদেন সংরক্ষণ হয়নি: " + error.message, "error");
-  } finally { if (btn) btn.disabled = false; }
+    showMessage(
+      "adminMsg",
+      "লেনদেন সংরক্ষণ হয়নি: " + error.message,
+      "error"
+    );
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 
