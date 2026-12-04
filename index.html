@@ -523,6 +523,18 @@ header p{
   ← হোমে ফিরুন
   </button>
   <div class="section-title"><h3>লেনদেনের বিবরণ</h3><button type="button" class="light" onclick="printTableSection('recordsCard','লেনদেনের বিবরণ')">🖨 তালিকা প্রিন্ট</button></div>
+  <div id="adminTransactionFilters" class="card hidden" style="background:#f5faf6;margin:12px 0;padding:14px">
+    <h4>লেনদেন খুঁজুন (শুধু অ্যাডমিন)</h4>
+    <label for="transactionMonthFilter">মাস নির্বাচন করুন</label>
+    <input type="month" id="transactionMonthFilter">
+    <label for="transactionMemberFilter">সদস্য আইডি / নাম দিয়ে খুঁজুন</label>
+    <input type="search" id="transactionMemberFilter" placeholder="যেমন: RABETA001 অথবা সদস্যের নাম">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" id="transactionSearchBtn">খুঁজুন</button>
+      <button type="button" class="secondary" id="showAllTransactionsBtn">সব দেখুন</button>
+    </div>
+    <p id="transactionFilterMessage" class="message" aria-live="polite"></p>
+  </div>
   <div class="table-wrap">
     <table>
 <thead>
@@ -1400,6 +1412,8 @@ async function loadTransactions() {
   records.innerHTML = "";
   $("memberHead").classList.toggle("hidden", currentRole !== "admin");
   $("adminActionHead").classList.toggle("hidden", currentRole !== "admin");
+  const filterPanel = $("adminTransactionFilters");
+  if (filterPanel) filterPanel.classList.toggle("hidden", currentRole !== "admin");
 
   (data || []).forEach(item => {
     const amount = Number(item.amount || 0);
@@ -1415,9 +1429,13 @@ async function loadTransactions() {
     }[type] || type || "অনির্ধারিত";
     const paymentNames = {cash:"নগদ", nagad:"Nagad", bkash:"বিকাশ", rocket:"রকেট", bank:"ব্যাংক", not_specified:"উল্লেখ নেই"};
     const tr = document.createElement("tr");
+    tr.dataset.month = String(item.entry_date || "").slice(0, 7);
+    tr.dataset.memberSearch = currentRole === "admin"
+      ? ((membersMap[item.member_id] || "") + " " + String(item.member_id || "")).toLowerCase()
+      : "";
     if (currentRole === "admin") {
       const memberCell = document.createElement("td");
-      memberCell.textContent = membersMap[item.member_id] || "সদস্য পাওয়া যায়নি";
+      memberCell.textContent = membersMap[item.member_id] || ("সদস্য পাওয়া যায়নি (" + item.member_id + ")");
       tr.appendChild(memberCell);
     }
     [date, displayType, taka(amount), taka(fine), String(item.share_quantity ?? 1), paymentNames[item.payment_method] || item.payment_method || "—", item.description || ""].forEach(value => {
@@ -1449,6 +1467,27 @@ async function loadTransactions() {
   $("balance").textContent = taka(deposit - withdraw);
   $("balanceOnly").textContent = taka(deposit - withdraw);
   const fineEl = $("totalFine"); if (fineEl) fineEl.textContent = taka(fineTotal);
+}
+
+function filterTransactionRows(showAll = false) {
+  if (currentRole !== "admin") return;
+  const month = showAll ? "" : ($("transactionMonthFilter")?.value || "");
+  const memberTerm = showAll ? "" : ($("transactionMemberFilter")?.value || "").trim().toLowerCase();
+  let visible = 0;
+  document.querySelectorAll("#records tr").forEach(row => {
+    const monthMatch = !month || row.dataset.month === month;
+    const memberMatch = !memberTerm || (row.dataset.memberSearch || "").includes(memberTerm);
+    const match = monthMatch && memberMatch;
+    row.style.display = match ? "" : "none";
+    if (match) visible++;
+  });
+  const message = $("transactionFilterMessage");
+  if (message) {
+    const total = document.querySelectorAll("#records tr").length;
+    message.textContent = showAll
+      ? `সব লেনদেন দেখানো হচ্ছে (${visible}টি)।`
+      : `${visible}টি লেনদেন পাওয়া গেছে${total !== visible ? ` / মোট ${total}টি` : ""}।`;
+  }
 }
 
 async function editTransaction(item) {
@@ -2197,6 +2236,17 @@ function setupEventListeners() {
     "click",
     addTransaction
   );
+
+  $("transactionSearchBtn")?.addEventListener("click", () => filterTransactionRows(false));
+  $("showAllTransactionsBtn")?.addEventListener("click", () => {
+    if ($("transactionMonthFilter")) $("transactionMonthFilter").value = "";
+    if ($("transactionMemberFilter")) $("transactionMemberFilter").value = "";
+    filterTransactionRows(true);
+  });
+  $("transactionMemberFilter")?.addEventListener("keydown", event => {
+    if (event.key === "Enter") filterTransactionRows(false);
+  });
+  $("transactionMonthFilter")?.addEventListener("change", () => filterTransactionRows(false));
 
   $("saveAdminEditBtn").addEventListener(
     "click",
