@@ -1966,7 +1966,7 @@ function openRabetaPrint(title,content){
 }
 function updateRabetaClock(){
   const now=new Date();const fmt=(opts)=>new Intl.DateTimeFormat("bn-BD",{timeZone:"Asia/Dhaka",...opts}).format(now);
-  const clock=$("rabetaClock");if(clock)clock.textContent=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Dhaka",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true}).format(now);
+  const clock=$("rabetaClock");if(clock){const parts=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Dhaka",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h12"}).formatToParts(now);const get=(type)=>parts.find(p=>p.type===type)?.value||"";clock.textContent=`${get("hour")}:${get("minute")}:${get("second")} ${get("dayPeriod").toUpperCase()}`;}
   const weekday=$("rabetaWeekday");if(weekday)weekday.textContent="আজ "+fmt({weekday:"long"});
   const en=$("rabetaEnglishDate");if(en)en.textContent=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Dhaka",day:"numeric",month:"long",year:"numeric"}).format(now);
   const bn=$("rabetaBanglaDate");if(bn){try{bn.textContent=new Intl.DateTimeFormat("bn-BD-u-ca-beng",{timeZone:"Asia/Dhaka",day:"numeric",month:"long",year:"numeric"}).format(now);}catch(e){bn.textContent=fmt({day:"numeric",month:"long",year:"numeric"});}}
