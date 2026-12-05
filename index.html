@@ -2016,26 +2016,38 @@ async function loadTransactions() {
       tr.appendChild(td);
     });
 
-    const receiptTd = document.createElement("td");
-    const receiptBtn = document.createElement("button");
+const receiptTd = document.createElement("td");
+const receiptBtn = document.createElement("button");
 
-    receiptBtn.textContent = "রসিদ";
-    receiptBtn.className = "light";
+receiptBtn.textContent = "রসিদ";
+receiptBtn.className = "light";
 
-    receiptBtn.onclick = () => printRabetaReceipt({
-      title: displayType,
-      date: item.entry_date,
-      amount: amount,
-      fine: fine,
-      total: amount + fine,
-      quantity: quantity,
-      paymentMethod:
-        paymentNames[item.payment_method] ||
-        item.payment_method,
-      category: item.category,
-      receipt: item.receipt_number || item.id,
-      description: item.description
-    });
+receiptBtn.onclick = () => printRabetaReceipt({
+  title: displayType,
+
+  memberName: currentRole === "admin"
+    ? (membersMap[item.member_id] || "সদস্য পাওয়া যায়নি")
+    : (currentUser?.user_metadata?.full_name || "—"),
+
+  memberId: item.member_id,
+
+  date: item.entry_date,
+  amount: amount,
+  fine: fine,
+  total: amount + fine,
+  quantity: quantity,
+
+  paymentMethod:
+    paymentNames[item.payment_method] ||
+    item.payment_method,
+
+  category: item.category,
+  receipt: item.receipt_number || item.id,
+  description: item.description
+});
+
+receiptTd.appendChild(receiptBtn);
+tr.appendChild(receiptTd);
 
     receiptTd.appendChild(receiptBtn);
     tr.appendChild(receiptTd);
@@ -2939,10 +2951,12 @@ function printRabetaReceipt(info) {
     ? Number(info.unitPrice || (amount / quantity))
     : 0;
 
-  const rows = [
-    ["Date", info.date || ""],
-    ["Receipt No.", info.receipt || "—"]
-  ];
+const rows = [
+  ["Member Name (সদস্যের নাম)", info.memberName || "—"],
+  ["Member ID (সদস্য আইডি)", info.memberId || "—"],
+  ["Date", info.date || ""],
+  ["Receipt No.", info.receipt || "—"]
+];
 
   if (isShare) {
     rows.push(
