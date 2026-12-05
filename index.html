@@ -773,20 +773,43 @@ header p{
     <option value="bank">ব্যাংক</option>
     <option value="not_specified">উল্লেখ নেই</option>
   </select>
-
-  <label>খাত/ক্যাটাগরি</label>
-  <select id="transactionCategory">
-    <option value="monthly_savings">মাসিক সঞ্চয়</option>
-    <option value="share_capital">শেয়ার মূলধন</option>
-    <option value="general_deposit">সাধারণ জমা</option>
-    <option value="withdrawal">উত্তোলন</option>
-    <option value="other">অন্যান্য</option>
-  </select>
+ <label>জমার ধরন</label>
+<select id="transactionCategory">
+  <option value="initial_share">প্রথমবারের শেয়ার জমা</option>
+  <option value="monthly_savings">মাসিক সঞ্চয়</option>
+</select>
 
   <label>বিবরণ</label>
   <input id="note" placeholder="যেমন: মাসিক সঞ্চয় / শেয়ার জমা">
 
   <button id="transactionBtn">লেনদেন সংরক্ষণ</button>
+790
+791
+792
+793
+794
+795
+796
+797
+798
+799
+800
+801
+802
+803
+804
+805
+806
+807
+808
+809
+810
+811
+812
+813
+814
+815
+
   <p id="adminMsg" class="message"></p>
 
   <p class="message">
@@ -1555,6 +1578,7 @@ async function addNotice() {
 // লেনদেন
 // ------------------------------
 
+
 async function loadTransactions() {
   const records = $("records");
   let membersMap = {};
@@ -1564,82 +1588,168 @@ async function loadTransactions() {
       .from("profiles")
       .select("id, member_id, full_name")
       .eq("role", "member");
+
     if (error) {
       records.innerHTML = "<tr><td colspan='11'>সদস্যের তথ্য পাওয়া যায়নি: " + escapeHTML(error.message) + "</td></tr>";
       return;
     }
+
     (members || []).forEach(member => {
       membersMap[member.id] = member.member_id + " - " + member.full_name;
     });
   }
 
-  let query = supabaseClient.from("transactions").select("*").order("entry_date", { ascending: false });
-  if (currentRole !== "admin") query = query.eq("member_id", currentUser.id);
+  let query = supabaseClient
+    .from("transactions")
+    .select("*")
+    .order("entry_date", { ascending: false });
+
+  if (currentRole !== "admin") {
+    query = query.eq("member_id", currentUser.id);
+  }
+
   const { data, error } = await query;
+
   if (error) {
     records.innerHTML = "<tr><td colspan='11'>তথ্য লোড হয়নি: " + escapeHTML(error.message) + "</td></tr>";
     return;
   }
 
-  let deposit = 0, withdraw = 0, fineTotal = 0;
+  let deposit = 0;
+  let withdraw = 0;
+  let fineTotal = 0;
+
   records.innerHTML = "";
+
   $("memberHead").classList.toggle("hidden", currentRole !== "admin");
   $("adminActionHead").classList.toggle("hidden", currentRole !== "admin");
+
   const filterPanel = $("adminTransactionFilters");
-  if (filterPanel) filterPanel.classList.toggle("hidden", currentRole !== "admin");
+  if (filterPanel) {
+    filterPanel.classList.toggle("hidden", currentRole !== "admin");
+  }
 
   (data || []).forEach(item => {
-    const amount = Number(item.amount || 0);
+    const rawAmount = Number(item.amount || 0);
     const fine = Number(item.fine || 0);
+    const quantity = Number(item.share_quantity || 1);
     const type = String(item.kind || "").trim().toLowerCase();
-    if (["deposit", "share_capital", "monthly_savings", "general_deposit"].includes(type)) deposit += amount;
-    if (["withdrawal", "withdraw"].includes(type)) withdraw += amount;
+
+    // পুরোনো রেকর্ডে amount ছিল প্রতি শেয়ারের মূল্য।
+    // নতুন রেকর্ডে amount ইতিমধ্যে মোট টাকা।
+    const amount = type === "share_capital"
+      ? rawAmount * quantity
+      : rawAmount;
+
+    if (["deposit", "share_capital", "monthly_savings", "general_deposit"].includes(type)) {
+      deposit += amount;
+    }
+
+    if (["withdrawal", "withdraw"].includes(type)) {
+      withdraw += amount;
+    }
+
     fineTotal += fine;
-    const date = item.entry_date ? new Date(item.entry_date + "T00:00:00").toLocaleDateString("bn-BD") : "";
+
+    const date = item.entry_date
+      ? new Date(item.entry_date + "T00:00:00").toLocaleDateString("bn-BD")
+      : "";
+
     const displayType = {
-      deposit: "জমা", withdrawal: "উত্তোলন", fee: "ফি", expense: "খরচ",
-      fine: "জরিমানা", share_capital: "শেয়ার মূলধন"
+      deposit: "জমা",
+      withdrawal: "উত্তোলন",
+      fee: "ফি",
+      expense: "খরচ",
+      fine: "জরিমানা",
+      share_capital: "শেয়ার মূলধন"
     }[type] || type || "অনির্ধারিত";
-    const paymentNames = {cash:"নগদ", nagad:"Nagad", bkash:"বিকাশ", rocket:"রকেট", bank:"ব্যাংক", not_specified:"উল্লেখ নেই"};
+
+    const paymentNames = {
+      cash: "নগদ",
+      nagad: "Nagad",
+      bkash: "বিকাশ",
+      rocket: "রকেট",
+      bank: "ব্যাংক",
+      not_specified: "উল্লেখ নেই"
+    };
+
     const tr = document.createElement("tr");
+
     tr.dataset.month = String(item.entry_date || "").slice(0, 7);
+
     tr.dataset.memberSearch = currentRole === "admin"
       ? ((membersMap[item.member_id] || "") + " " + String(item.member_id || "")).toLowerCase()
       : "";
+
     if (currentRole === "admin") {
       const memberCell = document.createElement("td");
-      memberCell.textContent = membersMap[item.member_id] || ("সদস্য পাওয়া যায়নি (" + item.member_id + ")");
+      memberCell.textContent =
+        membersMap[item.member_id] || ("সদস্য পাওয়া যায়নি (" + item.member_id + ")");
       tr.appendChild(memberCell);
     }
-    [date, displayType, taka(amount), taka(fine), String(item.share_quantity ?? 1), paymentNames[item.payment_method] || item.payment_method || "—", item.description || ""].forEach(value => {
-      const td = document.createElement("td"); td.textContent = value; tr.appendChild(td);
+
+    [
+      date,
+      displayType,
+      taka(amount),
+      taka(fine),
+      String(quantity),
+      paymentNames[item.payment_method] || item.payment_method || "—",
+      item.description || ""
+    ].forEach(value => {
+      const td = document.createElement("td");
+      td.textContent = value;
+      tr.appendChild(td);
     });
+
     const receiptTd = document.createElement("td");
     const receiptBtn = document.createElement("button");
-    receiptBtn.textContent = "রসিদ"; receiptBtn.className = "light";
+
+    receiptBtn.textContent = "রসিদ";
+    receiptBtn.className = "light";
+
     receiptBtn.onclick = () => printRabetaReceipt({
-      title: displayType, date: item.entry_date, amount,
-      fine, total: amount + fine, quantity: item.share_quantity,
+      title: displayType,
+      date: item.entry_date,
+      amount: amount,
+      fine: fine,
+      total: amount + fine,
+      quantity: quantity,
       paymentMethod: paymentNames[item.payment_method] || item.payment_method,
-      category: item.category, receipt: item.receipt_number || item.id,
+      category: item.category,
+      receipt: item.receipt_number || item.id,
       description: item.description
     });
-    receiptTd.appendChild(receiptBtn); tr.appendChild(receiptTd);
+
+    receiptTd.appendChild(receiptBtn);
+    tr.appendChild(receiptTd);
+
     if (currentRole === "admin") {
       const td = document.createElement("td");
-      const editBtn = document.createElement("button"); editBtn.textContent = "সম্পাদনা";
+
+      const editBtn = document.createElement("button");
+      editBtn.textContent = "সম্পাদনা";
       editBtn.onclick = () => editTransaction(item);
-      const deleteBtn = document.createElement("button"); deleteBtn.textContent = "মুছে ফেলুন"; deleteBtn.className = "danger";
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.textContent = "মুছে ফেলুন";
+      deleteBtn.className = "danger";
       deleteBtn.onclick = () => deleteTransaction(item.id);
-      td.append(editBtn, deleteBtn); tr.appendChild(td);
+
+      td.append(editBtn, deleteBtn);
+      tr.appendChild(td);
     }
+
     records.appendChild(tr);
   });
+
   $("totalDeposit").textContent = taka(deposit);
   $("totalWithdraw").textContent = taka(withdraw);
   $("balance").textContent = taka(deposit - withdraw);
   $("balanceOnly").textContent = taka(deposit - withdraw);
-  const fineEl = $("totalFine"); if (fineEl) fineEl.textContent = taka(fineTotal);
+
+  const fineEl = $("totalFine");
+  if (fineEl) fineEl.textContent = taka(fineTotal);
 }
 
 function filterTransactionRows(showAll = false) {
@@ -1855,6 +1965,7 @@ async function resetMemberPassword() {
 
 
 
+
 async function addTransaction() {
   if (currentRole !== "admin") {
     showMessage("adminMsg", "শুধু অ্যাডমিন লেনদেন যোগ করতে পারবেন।", "error");
@@ -1866,16 +1977,25 @@ async function addTransaction() {
   const kindValue = $("kind")?.value;
   const shareQuantity = Number($("transactionShareQuantity")?.value || 1);
   const paymentMethod = $("transactionPaymentMethod")?.value || "not_specified";
-  const category = $("transactionCategory")?.value || "other";
+  const category = $("transactionCategory")?.value;
   const description = $("note")?.value.trim() || "";
 
-  // প্রতি শেয়ারের মূল্য ২০০০ টাকা
-  const unitSharePrice = 2000;
+  // জমার ধরন অনুযায়ী প্রতি শেয়ারের মূল্য
+  let unitSharePrice;
+
+  if (category === "initial_share") {
+    unitSharePrice = 22200;
+  } else if (category === "monthly_savings") {
+    unitSharePrice = 2000;
+  } else {
+    showMessage("adminMsg", "জমার ধরন নির্বাচন করুন।", "error");
+    return;
+  }
 
   // স্বয়ংক্রিয় হিসাব
   const shareAmount = shareQuantity * unitSharePrice;
- const amount = shareAmount;
-const totalAmount = shareAmount + fine;
+  const amount = shareAmount;
+  const totalAmount = shareAmount + fine;
 
   if (!memberId) {
     showMessage("adminMsg", "সদস্য নির্বাচন করুন।", "error");
@@ -1927,17 +2047,19 @@ const totalAmount = shareAmount + fine;
 
     if (error) throw error;
 
-   showMessage(
-  "adminMsg",
-  "লেনদেন সফলভাবে সংরক্ষিত হয়েছে। সর্বমোট: " +
-  totalAmount.toLocaleString("en-US") +
-  " টাকা। রসিদ: " + receiptNumber,
-  "success"
-);
+    showMessage(
+      "adminMsg",
+      "লেনদেন সফলভাবে সংরক্ষিত হয়েছে। সর্বমোট: " +
+      totalAmount.toLocaleString("en-US") +
+      " টাকা। রসিদ: " + receiptNumber,
+      "success"
+    );
+
     $("transactionFine").value = "0";
     $("transactionShareQuantity").value = "1";
     $("note").value = "";
 
+    updateTransactionTotal();
     await loadTransactions();
 
   } catch (error) {
@@ -2558,12 +2680,15 @@ if ("serviceWorker" in navigator) {
 // ওয়েবসাইট চালু
 // ------------------------------
 
-
 function updateTransactionTotal() {
   const shares = Number($("transactionShareQuantity")?.value || 1);
   const fine = Number($("transactionFine")?.value || 0);
+  const category = $("transactionCategory")?.value;
 
-  const shareAmount = shares * 2000;
+  const unitPrice =
+    category === "initial_share" ? 22200 : 2000;
+
+  const shareAmount = shares * unitPrice;
   const totalAmount = shareAmount + fine;
 
   if ($("shareAmountDisplay")) {
@@ -2579,6 +2704,7 @@ function updateTransactionTotal() {
 
 const shareSelect = $("transactionShareQuantity");
 const fineInput = $("transactionFine");
+const categorySelect = $("transactionCategory");
 
 if (shareSelect) {
   shareSelect.addEventListener("change", updateTransactionTotal);
@@ -2586,6 +2712,10 @@ if (shareSelect) {
 
 if (fineInput) {
   fineInput.addEventListener("input", updateTransactionTotal);
+}
+
+if (categorySelect) {
+  categorySelect.addEventListener("change", updateTransactionTotal);
 }
 
 updateTransactionTotal();
