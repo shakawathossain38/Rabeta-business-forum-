@@ -1060,37 +1060,17 @@ header p{
   <option value="initial_share">প্রথমবারের শেয়ার জমা</option>
   <option value="monthly_savings">মাসিক সঞ্চয়</option>
 </select>
-
+<label for="transactionDate">লেনদেনের তারিখ</label>
+<input
+  type="date"
+  id="transactionDate"
+  required
+/>
   <label>বিবরণ</label>
   <input id="note" placeholder="যেমন: মাসিক সঞ্চয় / শেয়ার জমা">
 
   <button id="transactionBtn">লেনদেন সংরক্ষণ</button>
-790
-791
-792
-793
-794
-795
-796
-797
-798
-799
-800
-801
-802
-803
-804
-805
-806
-807
-808
-809
-810
-811
-812
-813
-814
-815
+
 
   <p id="adminMsg" class="message"></p>
 
@@ -2353,12 +2333,17 @@ async function addTransaction() {
     showMessage("adminMsg", "লেনদেনের ধরন নির্বাচন করুন।", "error");
     return;
   }
+const entryDate = $("transactionDate")?.value;
 
+if (!entryDate) {
+  showMessage("adminMsg", "লেনদেনের তারিখ নির্বাচন করুন।", "error");
+  return;
+}
   const btn = $("transactionBtn");
   if (btn) btn.disabled = true;
 
   try {
-    const entryDate = rabetaDate();
+   const entryDate = $("transactionDate")?.value;
 
     const receiptNumber = "RB-" + (
       typeof crypto !== "undefined" && crypto.randomUUID
@@ -2395,7 +2380,7 @@ async function addTransaction() {
     $("transactionFine").value = "0";
     $("transactionShareQuantity").value = "1";
     $("note").value = "";
-
+$("transactionDate").value = "";
     updateTransactionTotal();
     await loadTransactions();
 
