@@ -1057,7 +1057,6 @@ header p{
   </select>
  <label>জমার ধরন</label>
 <select id="transactionCategory">
-  <option value="initial_share">প্রথমবারের শেয়ার জমা</option>
   <option value="monthly_savings">মাসিক সঞ্চয়</option>
 </select>
 <label for="transactionDate">লেনদেনের তারিখ</label>
@@ -2297,23 +2296,13 @@ async function addTransaction() {
   const category = $("transactionCategory")?.value;
   const description = $("note")?.value.trim() || "";
 
-  // জমার ধরন অনুযায়ী প্রতি শেয়ারের মূল্য
-  let unitSharePrice;
+// প্রতি শেয়ারের মূল্য ২০০০ টাকা
+const unitSharePrice = 2000;
 
-  if (category === "initial_share") {
-    unitSharePrice = 22200;
-  } else if (category === "monthly_savings") {
-    unitSharePrice = 2000;
-  } else {
-    showMessage("adminMsg", "জমার ধরন নির্বাচন করুন।", "error");
-    return;
-  }
-
-  // স্বয়ংক্রিয় হিসাব
-  const shareAmount = shareQuantity * unitSharePrice;
-  const amount = shareAmount;
-  const totalAmount = shareAmount + fine;
-
+// স্বয়ংক্রিয় হিসাব
+const shareAmount = shareQuantity * unitSharePrice;
+const amount = shareAmount;
+const totalAmount = shareAmount + fine;
   if (!memberId) {
     showMessage("adminMsg", "সদস্য নির্বাচন করুন।", "error");
     return;
