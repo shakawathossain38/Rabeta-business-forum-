@@ -2396,11 +2396,118 @@ async function loadRabetaPrayerTimes(){
 }
 
 // Receipts and reports
-function printRabetaReceipt(info){
-  const w=window.open("","_blank","width=700,height=750");if(!w){alert("Allow pop-ups to print receipts.");return;}
-  const rows=[["Date",info.date||""],["Receipt No.",info.receipt||"—"],["Amount",taka(info.amount)],["Fine",taka(info.fine||0)],["Total Received / Paid",taka(info.total ?? (Number(info.amount||0)+Number(info.fine||0)))],["Share Quantity",info.quantity??"—"],["Payment Method",info.paymentMethod||"—"],["Unit Price",info.unitPrice?taka(info.unitPrice):"—"],["Category",info.category||"—"],["Description",info.description||"—"]];
-  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>RABETA Receipt</title><style>body{font-family:Arial;padding:30px;color:#173b2b}h2{text-align:center}.box{border:1px solid #777;padding:20px;margin-top:25px}table{width:100%;border-collapse:collapse}td{padding:10px;border-bottom:1px solid #ddd}.foot{text-align:center;margin-top:35px}</style></head><body><h2>RABETA BUSINESS FORUM</h2><p style="text-align:center">Official Transaction Receipt</p><div class="box"><h3>${escapeHTML(info.title||"Receipt")}</h3><table>${rows.map(([k,v])=>`<tr><td><b>${escapeHTML(k)}</b></td><td>${escapeHTML(v)}</td></tr>`).join("")}</table></div><p class="foot">RABETA Business Forum</p><script>window.onload=()=>window.print();<\/script></body></html>`);w.document.close();
+
+function printRabetaReceipt(info) {
+  const w = window.open("", "_blank", "width=700,height=750");
+
+  if (!w) {
+    alert("Allow pop-ups to print receipts.");
+    return;
+  }
+
+  const quantity = Number(info.quantity || 1);
+  const amount = Number(info.amount || 0);
+  const fine = Number(info.fine || 0);
+
+  const isShare =
+    info.title === "শেয়ার মূলধন" ||
+    info.category === "initial_share" ||
+    info.category === "monthly_savings";
+
+  // প্রতি শেয়ারের মূল্য
+  const unitPrice = isShare
+    ? Number(info.unitPrice || (amount / quantity))
+    : 0;
+
+  const rows = [
+    ["Date", info.date || ""],
+    ["Receipt No.", info.receipt || "—"]
+  ];
+
+  if (isShare) {
+    rows.push(
+      ["Unit Price (প্রতি শেয়ারের মূল্য)", taka(unitPrice)],
+      ["Share Quantity (শেয়ারের সংখ্যা)", quantity + " টি"],
+      ["Share Amount (শেয়ারের মোট মূল্য)", taka(amount)]
+    );
+  } else {
+    rows.push(["Amount", taka(amount)]);
+    rows.push(["Share Quantity", info.quantity ?? "—"]);
+  }
+
+  rows.push(
+    ["Fine", taka(fine)],
+    ["Total Received / Paid", taka(amount + fine)],
+    ["Payment Method", info.paymentMethod || "—"],
+    ["Category", info.category || "—"],
+    ["Description", info.description || "—"]
+  );
+
+  w.document.write(`
+    <!doctype html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>RABETA Receipt</title>
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          padding: 30px;
+          color: #173b2b;
+        }
+        h2 { text-align: center; }
+        .box {
+          border: 1px solid #777;
+          padding: 20px;
+          margin-top: 25px;
+        }
+        table {
+          width: 100%;
+          border-collapse: collapse;
+        }
+        td {
+          padding: 10px;
+          border-bottom: 1px solid #ddd;
+        }
+        .total {
+          font-weight: bold;
+          color: #145c42;
+        }
+        .foot {
+          text-align: center;
+          margin-top: 35px;
+        }
+      </style>
+    </head>
+    <body>
+      <h2>RABETA BUSINESS FORUM</h2>
+      <p style="text-align:center">Official Transaction Receipt</p>
+
+      <div class="box">
+        <h3>${escapeHTML(info.title || "Receipt")}</h3>
+
+        <table>
+          ${rows.map(([k, v]) => `
+            <tr class="${k === "Total Received / Paid" ? "total" : ""}">
+              <td><b>${escapeHTML(k)}</b></td>
+              <td>${escapeHTML(String(v))}</td>
+            </tr>
+          `).join("")}
+        </table>
+      </div>
+
+      <p class="foot">RABETA Business Forum</p>
+
+      <script>
+        window.onload = () => window.print();
+      <\/script>
+    </body>
+    </html>
+  `);
+
+  w.document.close();
 }
+
 async function generateReports(){
   if(currentRole!=="admin")return;
   const period=$("reportPeriod").value,parts=rabetaDate().split("-"),yy=parts[0],mm=parts[1];
