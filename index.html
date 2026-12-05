@@ -270,15 +270,216 @@ header p{
 
   
 
-/* RABETA clock, calendar and print tools */
-.time-calendar{background:linear-gradient(135deg,#f1f8f3,#e7f3eb);border:1px solid #d6e8dc;border-radius:16px;padding:16px;margin:14px 0}
-.time-clock{font-size:clamp(25px,5vw,34px);font-weight:800;color:#145c42;letter-spacing:.5px}
-.time-meta{font-size:14px;line-height:1.9;color:#395849}
-.prayer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.prayer-item{background:#fff;border:1px solid #dcebe2;border-radius:11px;padding:10px;text-align:center}
-.prayer-item span{display:block;color:#64776b;font-size:12px}.prayer-item strong{display:block;color:#145c42;margin-top:4px;font-size:15px}
-.print-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.print-toolbar button{width:auto;margin:0;padding:9px 14px}
-@media(max-width:420px){.prayer-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* RABETA Prayer Dashboard Design */
+
+.time-calendar {
+  background: #fbf9ed;
+  border: 1px solid #e8e0bf;
+  border-radius: 20px;
+  padding: 18px;
+  margin: 14px 0;
+}
+
+.time-clock {
+  font-size: clamp(25px, 5vw, 34px);
+  font-weight: 800;
+  color: #145c42;
+  letter-spacing: .5px;
+}
+
+.time-meta {
+  font-size: 14px;
+  line-height: 1.9;
+  color: #395849;
+}
+
+.prayer-dashboard {
+  overflow: hidden;
+  border-radius: 20px;
+  background: #f9f7e9;
+  border: 1px solid #e5dfc6;
+  margin: 14px 0;
+  box-shadow: 0 5px 18px rgba(20, 70, 45, .10);
+}
+
+.prayer-hero {
+  min-height: 235px;
+  background:
+    linear-gradient(to bottom, rgba(0,0,0,.05), rgba(0,0,0,.12)),
+    url("rabeta-mosque.webp") center 48% / cover no-repeat;
+  position: relative;
+}
+
+.prayer-location {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: rgba(12, 65, 45, .88);
+  color: white;
+  padding: 7px 13px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.prayer-dashboard-content {
+  padding: 14px;
+}
+
+.prayer-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin: -42px 12px 15px;
+  position: relative;
+  z-index: 2;
+}
+
+.prayer-item {
+  background: #fff;
+  border: 2px solid #d8d0ad;
+  border-radius: 13px;
+  padding: 10px 4px;
+  text-align: center;
+  box-shadow: 0 3px 7px rgba(0,0,0,.12);
+}
+
+.prayer-item span {
+  display: block;
+  color: #34463b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.prayer-item strong {
+  display: block;
+  color: #173d2d;
+  margin-top: 5px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.prayer-item.active {
+  background: #064c3b;
+  border-color: #d7bd5c;
+}
+
+.prayer-item.active span,
+.prayer-item.active strong {
+  color: #fff;
+}
+
+.prayer-next {
+  background: #fff;
+  border: 1px solid #e7e0c5;
+  border-radius: 18px;
+  padding: 18px 12px;
+  text-align: center;
+  margin-top: 12px;
+}
+
+.prayer-next-title {
+  color: #6b6b68;
+  font-size: 14px;
+}
+
+.prayer-next-name {
+  color: #145c42;
+  font-size: 20px;
+  font-weight: 800;
+  margin: 5px 0;
+}
+
+.prayer-countdown {
+  color: #145c42;
+  font-size: clamp(25px, 5vw, 34px);
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.prayer-extra-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.prayer-extra {
+  border: 1px solid #d9e2d7;
+  background: #edf5ef;
+  border-radius: 30px;
+  padding: 14px 8px;
+  text-align: center;
+  color: #174b37;
+  font-size: 13px;
+}
+
+.prayer-extra strong {
+  display: block;
+  font-size: 17px;
+  margin-top: 5px;
+}
+
+.prayer-dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+  padding: 12px 5px;
+  border-top: 1px solid #e8e2cd;
+  text-align: center;
+  color: #34463b;
+  font-size: 13px;
+}
+
+.prayer-dates strong {
+  display: block;
+  margin-top: 5px;
+  color: #145c42;
+}
+
+@media(max-width:520px) {
+  .prayer-hero {
+    min-height: 180px;
+  }
+
+  .prayer-grid {
+    gap: 5px;
+    margin-left: 6px;
+    margin-right: 6px;
+  }
+
+  .prayer-item {
+    padding: 9px 2px;
+  }
+
+  .prayer-item span {
+    font-size: 11px;
+  }
+
+  .prayer-item strong {
+    font-size: 11px;
+  }
+
+  .prayer-dashboard-content {
+    padding: 9px;
+  }
+
+  .prayer-extra {
+    font-size: 11px;
+  }
+
+  .prayer-extra strong {
+    font-size: 14px;
+  }
+}
+
+@media(max-width:350px) {
+  .prayer-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
 @media print{body{background:#fff!important;padding:0!important}.bottom-nav,header,button,.no-print{display:none!important}.container{width:100%;margin:0}.card{box-shadow:none;border:0;break-inside:avoid}.table-wrap{overflow:visible}table{min-width:0!important;width:100%;font-size:10px}th,td{padding:6px}}
 
 </style>
@@ -336,27 +537,107 @@ header p{
 </div>
 </section>
 
+
 <section class="card" id="homeCalendar">
-  <div class="section-title"><h3>🕒 সময় ও ক্যালেন্ডার</h3><span class="message">বাংলাদেশ সময়</span></div>
-  <div class="time-calendar">
-    <div class="time-clock" id="rabetaClock">--:--:-- --</div>
-    <div class="time-meta"><strong id="rabetaWeekday">আজকের দিন</strong><br>
-      ইংরেজি: <span id="rabetaEnglishDate">—</span><br>
-      বাংলা: <span id="rabetaBanglaDate">—</span><br>
-      হিজরি: <span id="rabetaHijriDate">—</span>
+
+  <div class="section-title">
+    <h3>🕌 নামাজের সময়সূচী</h3>
+    <span class="message">বাংলাদেশ সময়</span>
+  </div>
+
+  <div class="prayer-dashboard">
+
+    <div class="prayer-hero">
+      <div class="prayer-location">📍 নির্বাচিত এলাকা: চট্টগ্রাম</div>
+    </div>
+
+    <div class="prayer-dashboard-content">
+
+      <div class="prayer-grid" id="rabetaPrayerTimes">
+        <div class="prayer-item">
+          <span>ফজর</span><strong>লোড হচ্ছে…</strong>
+        </div>
+        <div class="prayer-item">
+          <span>যোহর</span><strong>—</strong>
+        </div>
+        <div class="prayer-item">
+          <span>আসর</span><strong>—</strong>
+        </div>
+        <div class="prayer-item">
+          <span>মাগরিব</span><strong>—</strong>
+        </div>
+        <div class="prayer-item">
+          <span>ইশা</span><strong>—</strong>
+        </div>
+      </div>
+
+      <div class="prayer-next">
+        <div class="prayer-next-title">
+          🕒 পরবর্তী ওয়াক্ত
+        </div>
+
+        <div class="prayer-next-name" id="nextPrayerName">
+          হিসাব হচ্ছে…
+        </div>
+
+        <div class="prayer-next-title">
+          বাকি সময়
+        </div>
+
+        <div class="prayer-countdown" id="prayerCountdown">
+          --:--:--
+        </div>
+      </div>
+
+      <div class="prayer-extra-grid">
+
+        <div class="prayer-extra">
+          ☾ পরবর্তী সাহরি
+          <strong id="nextSehri">—</strong>
+        </div>
+
+        <div class="prayer-extra">
+          ☀ পরবর্তী ইফতার
+          <strong id="nextIftar">—</strong>
+        </div>
+
+      </div>
+
+      <div class="prayer-dates">
+
+        <div>
+          🕌 হিজরি তারিখ
+          <strong id="rabetaHijriDate">—</strong>
+        </div>
+
+        <div>
+          📅 বাংলা তারিখ
+          <strong id="rabetaBanglaDate">—</strong>
+        </div>
+
+      </div>
+
+      <div class="time-calendar">
+
+        <div class="time-clock" id="rabetaClock">
+          --:--:-- --
+        </div>
+
+        <div class="time-meta">
+          <strong id="rabetaWeekday">আজকের দিন</strong>
+          <br>
+          ইংরেজি:
+          <span id="rabetaEnglishDate">—</span>
+        </div>
+
+      </div>
+
+      <p class="message">
+        নামাজের সময় স্থানীয় কর্তৃপক্ষের সময়সূচির সঙ্গে মিলিয়ে নেবেন।
+      </p>
+
     </div>
   </div>
-  <h4>🕌 আজকের নামাজের সময়সূচী</h4>
-  <p class="message">নির্বাচিত এলাকা: চট্টগ্রাম</p>
-  <div class="prayer-grid" id="rabetaPrayerTimes">
-    <div class="prayer-item"><span>ফজর</span><strong>লোড হচ্ছে…</strong></div>
-    <div class="prayer-item"><span>সূর্যোদয়</span><strong>—</strong></div>
-    <div class="prayer-item"><span>যোহর</span><strong>—</strong></div>
-    <div class="prayer-item"><span>আসর</span><strong>—</strong></div>
-    <div class="prayer-item"><span>মাগরিব</span><strong>—</strong></div>
-    <div class="prayer-item"><span>ইশা</span><strong>—</strong></div>
-  </div>
-  <p class="message">নামাজের সময় স্থানীয় কর্তৃপক্ষের সময়সূচির সঙ্গে মিলিয়ে নেবেন।</p>
 </section>
 
 
@@ -2441,71 +2722,222 @@ function updateRabetaClock(){
   const hijri=$("rabetaHijriDate");if(hijri){try{hijri.textContent=new Intl.DateTimeFormat("bn-BD-u-ca-islamic-umalqura",{timeZone:"Asia/Dhaka",day:"numeric",month:"long",year:"numeric"}).format(now);}catch(e){hijri.textContent="ডিভাইসে হিজরি ক্যালেন্ডার সমর্থিত নয়";}}
 }
 
+
+let rabetaPrayerData = null;
+
+function getDhakaNow() {
+  return new Date(
+    new Date().toLocaleString("en-US", {
+      timeZone: "Asia/Dhaka"
+    })
+  );
+}
+
+function formatPrayerTime(time) {
+  const clean = String(time || "").split(" ")[0];
+  const parts = clean.split(":");
+
+  const hour = Number(parts[0]);
+  const minute = parts[1];
+
+  if (!Number.isFinite(hour) || !minute) return "—";
+
+  const period = hour >= 12 ? "PM" : "AM";
+  const hour12 = hour % 12 || 12;
+
+  return String(hour12).padStart(2, "0") +
+    ":" + minute + " " + period;
+}
+
+function prayerDateTime(time, baseDate) {
+  const clean = String(time || "").split(" ")[0];
+  const [hour, minute] = clean.split(":").map(Number);
+
+  return new Date(
+    baseDate.getFullYear(),
+    baseDate.getMonth(),
+    baseDate.getDate(),
+    hour,
+    minute || 0,
+    0
+  );
+}
+
+async function getPrayerTimings(date) {
+  const dateString = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Dhaka",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric"
+  }).format(date).replaceAll("/", "-");
+
+  const response = await fetch(
+    `https://api.aladhan.com/v1/timingsByCity/${dateString}?city=Chittagong&country=Bangladesh&method=1`
+  );
+
+  if (!response.ok) {
+    throw new Error("সময়সূচী পাওয়া যায়নি");
+  }
+
+  const json = await response.json();
+
+  if (!json?.data?.timings) {
+    throw new Error("সময়সূচী পাওয়া যায়নি");
+  }
+
+  return json.data.timings;
+}
+
 async function loadRabetaPrayerTimes() {
   const area = $("rabetaPrayerTimes");
   if (!area) return;
 
   try {
-    const date = new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Asia/Dhaka",
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric"
-    })
-      .format(new Date())
-      .replaceAll("/", "-");
+    const now = getDhakaNow();
 
-    const response = await fetch(
-      `https://api.aladhan.com/v1/timingsByCity/${date}?city=Chittagong&country=Bangladesh&method=1`
-    );
+    const tomorrow = new Date(now);
+    tomorrow.setDate(tomorrow.getDate() + 1);
 
-    if (!response.ok) {
-      throw new Error("সময়সূচী পাওয়া যায়নি");
-    }
+    const [todayTimes, tomorrowTimes] = await Promise.all([
+      getPrayerTimings(now),
+      getPrayerTimings(tomorrow)
+    ]);
 
-    const json = await response.json();
-    const t = json?.data?.timings;
+    rabetaPrayerData = {
+      today: todayTimes,
+      tomorrow: tomorrowTimes
+    };
 
-    if (!t) {
-      throw new Error("সময়সূচী পাওয়া যায়নি");
-    }
-
-    // ২৪ ঘণ্টার সময়কে ১২ ঘণ্টার AM/PM ফরম্যাটে রূপান্তর
-    function formatPrayerTime(time) {
-      const cleanTime = String(time || "—").split(" ")[0];
-      const [hourText, minute] = cleanTime.split(":");
-
-      const hour = Number(hourText);
-
-      if (!Number.isFinite(hour) || !minute) return "—";
-
-      const period = hour >= 12 ? "PM" : "AM";
-      const hour12 = hour % 12 || 12;
-
-      return `${String(hour12).padStart(2, "0")}:${minute} ${period}`;
-    }
-
-    const items = [
-      ["ফজর", t.Fajr],
-      ["সূর্যোদয়", t.Sunrise],
-      ["যোহর", t.Dhuhr],
-      ["আসর", t.Asr],
-      ["মাগরিব", t.Maghrib],
-      ["ইশা", t.Isha]
+    const prayers = [
+      ["ফজর", "Fajr"],
+      ["যোহর", "Dhuhr"],
+      ["আসর", "Asr"],
+      ["মাগরিব", "Maghrib"],
+      ["ইশা", "Isha"]
     ];
 
-    area.innerHTML = items.map(([name, value]) => `
-      <div class="prayer-item">
+    area.innerHTML = prayers.map(([name, key]) => `
+      <div class="prayer-item" data-prayer="${key}">
         <span>${name}</span>
-        <strong>${escapeHTML(formatPrayerTime(value))}</strong>
+        <strong>${escapeHTML(formatPrayerTime(todayTimes[key]))}</strong>
       </div>
     `).join("");
 
-  } catch (e) {
+    updatePrayerCountdown();
+
+    const sehri = $("nextSehri");
+    const iftar = $("nextIftar");
+
+    if (sehri) {
+      sehri.textContent = formatPrayerTime(todayTimes.Fajr);
+    }
+
+    if (iftar) {
+      iftar.textContent = formatPrayerTime(todayTimes.Maghrib);
+    }
+
+  } catch (error) {
     area.innerHTML =
       '<p class="message">নামাজের সময়সূচী লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।</p>';
 
-    console.warn(e);
+    console.warn("Prayer time error:", error);
+  }
+}
+
+function updatePrayerCountdown() {
+  if (!rabetaPrayerData) return;
+
+  const now = getDhakaNow();
+
+  const today = rabetaPrayerData.today;
+  const tomorrow = rabetaPrayerData.tomorrow;
+
+  const prayers = [
+    ["ফজর", "Fajr"],
+    ["যোহর", "Dhuhr"],
+    ["আসর", "Asr"],
+    ["মাগরিব", "Maghrib"],
+    ["ইশা", "Isha"]
+  ];
+
+  let nextPrayer = null;
+
+  for (const [name, key] of prayers) {
+    const target = prayerDateTime(today[key], now);
+
+    if (target > now) {
+      nextPrayer = {
+        name,
+        key,
+        target
+      };
+      break;
+    }
+  }
+
+  if (!nextPrayer) {
+    const target = prayerDateTime(tomorrow.Fajr, now);
+    target.setDate(target.getDate() + 1);
+
+    nextPrayer = {
+      name: "ফজর",
+      key: "Fajr",
+      target
+    };
+  }
+
+  const nameEl = $("nextPrayerName");
+  const countdownEl = $("prayerCountdown");
+
+  if (nameEl) {
+    nameEl.textContent = nextPrayer.name;
+  }
+
+  if (countdownEl) {
+    const difference = Math.max(
+      0,
+      nextPrayer.target.getTime() - now.getTime()
+    );
+
+    const hours = Math.floor(difference / 3600000);
+    const minutes = Math.floor((difference % 3600000) / 60000);
+    const seconds = Math.floor((difference % 60000) / 1000);
+
+    countdownEl.textContent =
+      String(hours).padStart(2, "0") + ":" +
+      String(minutes).padStart(2, "0") + ":" +
+      String(seconds).padStart(2, "0");
+  }
+
+  document.querySelectorAll(".prayer-item").forEach(card => {
+    card.classList.toggle(
+      "active",
+      card.dataset.prayer === nextPrayer.key
+    );
+  });
+
+  const sehriEl = $("nextSehri");
+  const iftarEl = $("nextIftar");
+
+  if (sehriEl) {
+    const todayFajr = prayerDateTime(today.Fajr, now);
+    const nextFajr = todayFajr > now
+      ? todayFajr
+      : prayerDateTime(tomorrow.Fajr, new Date(now.getTime() + 86400000));
+
+    sehriEl.textContent = formatPrayerTime(
+      todayFajr > now ? today.Fajr : tomorrow.Fajr
+    );
+  }
+
+  if (iftarEl) {
+    const todayMaghrib = prayerDateTime(today.Maghrib, now);
+
+    if (todayMaghrib > now) {
+      iftarEl.textContent = formatPrayerTime(today.Maghrib);
+    } else {
+      iftarEl.textContent = formatPrayerTime(tomorrow.Maghrib);
+    }
   }
 }
 
@@ -2944,7 +3376,10 @@ updateTransactionTotal();
 setupEventListeners();
 updateRabetaClock();
 setInterval(updateRabetaClock, 1000);
+
 loadRabetaPrayerTimes();
+setInterval(updatePrayerCountdown, 1000);
+
 initialize();
 // মেনু থেকে আলাদা পেজ খোলার ব্যবস্থা
 document.addEventListener("click", function(event) {
