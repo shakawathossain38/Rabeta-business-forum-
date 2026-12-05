@@ -567,6 +567,7 @@ header p{
     <table>
 <thead>
   <tr>
+    <th>ক্রমিক</th>
     <th id="memberHead" class="hidden">সদস্য</th>
     <th>তারিখ</th>
     <th>ধরন</th>
@@ -579,7 +580,7 @@ header p{
     <th id="adminActionHead" class="hidden">অ্যাকশন</th>
   </tr>
 </thead>
-      <tbody id="records"></tbody>
+<tbody id="records"></tbody>
     </table>
   </div>
 </section>
@@ -1579,9 +1580,11 @@ async function addNotice() {
 // ------------------------------
 
 
+
 async function loadTransactions() {
   const records = $("records");
   let membersMap = {};
+  let memberCodeMap = {};
 
   if (currentRole === "admin") {
     const { data: members, error } = await supabaseClient
@@ -1590,12 +1593,17 @@ async function loadTransactions() {
       .eq("role", "member");
 
     if (error) {
-      records.innerHTML = "<tr><td colspan='11'>সদস্যের তথ্য পাওয়া যায়নি: " + escapeHTML(error.message) + "</td></tr>";
+      records.innerHTML =
+        "<tr><td colspan='12'>সদস্যের তথ্য পাওয়া যায়নি: " +
+        escapeHTML(error.message) + "</td></tr>";
       return;
     }
 
     (members || []).forEach(member => {
-      membersMap[member.id] = member.member_id + " - " + member.full_name;
+      membersMap[member.id] =
+        member.member_id + " - " + member.full_name;
+
+      memberCodeMap[member.id] = member.member_id || "";
     });
   }
 
@@ -1611,7 +1619,9 @@ async function loadTransactions() {
   const { data, error } = await query;
 
   if (error) {
-    records.innerHTML = "<tr><td colspan='11'>তথ্য লোড হয়নি: " + escapeHTML(error.message) + "</td></tr>";
+    records.innerHTML =
+      "<tr><td colspan='12'>তথ্য লোড হয়নি: " +
+      escapeHTML(error.message) + "</td></tr>";
     return;
   }
 
@@ -1619,24 +1629,61 @@ async function loadTransactions() {
   let withdraw = 0;
   let fineTotal = 0;
 
+  const sortedData = (data || []).slice().sort((a, b) => {
+    const monthA = String(a.entry_date || "").slice(0, 7);
+    const monthB = String(b.entry_date || "").slice(0, 7);
+
+    // নতুন মাস আগে
+    if (monthA !== monthB) {
+      return monthB.localeCompare(monthA);
+    }
+
+    // একই মাসে Member ID অনুযায়ী
+    const codeA = memberCodeMap[a.member_id] || "";
+    const codeB = memberCodeMap[b.member_id] || "";
+
+    const memberCompare = codeA.localeCompare(codeB, undefined, {
+      numeric: true
+    });
+
+    if (memberCompare !== 0) return memberCompare;
+
+    return String(b.entry_date || "").localeCompare(
+      String(a.entry_date || "")
+    );
+  });
+
+  let serialNumber = 0;
+
   records.innerHTML = "";
 
-  $("memberHead").classList.toggle("hidden", currentRole !== "admin");
-  $("adminActionHead").classList.toggle("hidden", currentRole !== "admin");
+  $("memberHead").classList.toggle(
+    "hidden",
+    currentRole !== "admin"
+  );
+
+  $("adminActionHead").classList.toggle(
+    "hidden",
+    currentRole !== "admin"
+  );
 
   const filterPanel = $("adminTransactionFilters");
+
   if (filterPanel) {
-    filterPanel.classList.toggle("hidden", currentRole !== "admin");
+    filterPanel.classList.toggle(
+      "hidden",
+      currentRole !== "admin"
+    );
   }
 
-  (data || []).forEach(item => {
+  sortedData.forEach(item => {
+    serialNumber++;
+
     const rawAmount = Number(item.amount || 0);
     const fine = Number(item.fine || 0);
     const quantity = Number(item.share_quantity || 1);
     const type = String(item.kind || "").trim().toLowerCase();
 
-    // পুরোনো রেকর্ডে amount ছিল প্রতি শেয়ারের মূল্য।
-    // নতুন রেকর্ডে amount ইতিমধ্যে মোট টাকা।
     const amount = type === "share_capital"
       ? rawAmount * quantity
       : rawAmount;
@@ -1675,16 +1722,22 @@ async function loadTransactions() {
 
     const tr = document.createElement("tr");
 
+    const serialCell = document.createElement("td");
+    serialCell.textContent = serialNumber;
+    tr.appendChild(serialCell);
+
     tr.dataset.month = String(item.entry_date || "").slice(0, 7);
 
     tr.dataset.memberSearch = currentRole === "admin"
-      ? ((membersMap[item.member_id] || "") + " " + String(item.member_id || "")).toLowerCase()
+      ? ((membersMap[item.member_id] || "") + " " +
+         String(item.member_id || "")).toLowerCase()
       : "";
 
     if (currentRole === "admin") {
       const memberCell = document.createElement("td");
       memberCell.textContent =
-        membersMap[item.member_id] || ("সদস্য পাওয়া যায়নি (" + item.member_id + ")");
+        membersMap[item.member_id] ||
+        ("সদস্য পাওয়া যায়নি (" + item.member_id + ")");
       tr.appendChild(memberCell);
     }
 
@@ -1694,7 +1747,8 @@ async function loadTransactions() {
       taka(amount),
       taka(fine),
       String(quantity),
-      paymentNames[item.payment_method] || item.payment_method || "—",
+      paymentNames[item.payment_method] ||
+        item.payment_method || "—",
       item.description || ""
     ].forEach(value => {
       const td = document.createElement("td");
@@ -1715,7 +1769,9 @@ async function loadTransactions() {
       fine: fine,
       total: amount + fine,
       quantity: quantity,
-      paymentMethod: paymentNames[item.payment_method] || item.payment_method,
+      paymentMethod:
+        paymentNames[item.payment_method] ||
+        item.payment_method,
       category: item.category,
       receipt: item.receipt_number || item.id,
       description: item.description
