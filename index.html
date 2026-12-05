@@ -2440,15 +2440,73 @@ function updateRabetaClock(){
   const bn=$("rabetaBanglaDate");if(bn){try{bn.textContent=new Intl.DateTimeFormat("bn-BD-u-ca-beng",{timeZone:"Asia/Dhaka",day:"numeric",month:"long",year:"numeric"}).format(now);}catch(e){bn.textContent=fmt({day:"numeric",month:"long",year:"numeric"});}}
   const hijri=$("rabetaHijriDate");if(hijri){try{hijri.textContent=new Intl.DateTimeFormat("bn-BD-u-ca-islamic-umalqura",{timeZone:"Asia/Dhaka",day:"numeric",month:"long",year:"numeric"}).format(now);}catch(e){hijri.textContent="ডিভাইসে হিজরি ক্যালেন্ডার সমর্থিত নয়";}}
 }
-async function loadRabetaPrayerTimes(){
-  const area=$("rabetaPrayerTimes");if(!area)return;
-  try{
-    const date=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Dhaka",day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date()).replaceAll("/","-");
-    const response=await fetch(`https://api.aladhan.com/v1/timingsByCity/${date}?city=Chittagong&country=Bangladesh&method=1`);
-    if(!response.ok)throw new Error("সময়সূচী পাওয়া যায়নি");const json=await response.json();const t=json?.data?.timings;if(!t)throw new Error("সময়সূচী পাওয়া যায়নি");
-    const items=[["ফজর",t.Fajr],["সূর্যোদয়",t.Sunrise],["যোহর",t.Dhuhr],["আসর",t.Asr],["মাগরিব",t.Maghrib],["ইশা",t.Isha]];
-    area.innerHTML=items.map(([n,v])=>`<div class="prayer-item"><span>${n}</span><strong>${escapeHTML(String(v||"—").split(" ")[0])}</strong></div>`).join("");
-  }catch(e){area.innerHTML='<p class="message">নামাজের সময়সূচী লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।</p>';console.warn(e);}
+
+async function loadRabetaPrayerTimes() {
+  const area = $("rabetaPrayerTimes");
+  if (!area) return;
+
+  try {
+    const date = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Dhaka",
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric"
+    })
+      .format(new Date())
+      .replaceAll("/", "-");
+
+    const response = await fetch(
+      `https://api.aladhan.com/v1/timingsByCity/${date}?city=Chittagong&country=Bangladesh&method=1`
+    );
+
+    if (!response.ok) {
+      throw new Error("সময়সূচী পাওয়া যায়নি");
+    }
+
+    const json = await response.json();
+    const t = json?.data?.timings;
+
+    if (!t) {
+      throw new Error("সময়সূচী পাওয়া যায়নি");
+    }
+
+    // ২৪ ঘণ্টার সময়কে ১২ ঘণ্টার AM/PM ফরম্যাটে রূপান্তর
+    function formatPrayerTime(time) {
+      const cleanTime = String(time || "—").split(" ")[0];
+      const [hourText, minute] = cleanTime.split(":");
+
+      const hour = Number(hourText);
+
+      if (!Number.isFinite(hour) || !minute) return "—";
+
+      const period = hour >= 12 ? "PM" : "AM";
+      const hour12 = hour % 12 || 12;
+
+      return `${String(hour12).padStart(2, "0")}:${minute} ${period}`;
+    }
+
+    const items = [
+      ["ফজর", t.Fajr],
+      ["সূর্যোদয়", t.Sunrise],
+      ["যোহর", t.Dhuhr],
+      ["আসর", t.Asr],
+      ["মাগরিব", t.Maghrib],
+      ["ইশা", t.Isha]
+    ];
+
+    area.innerHTML = items.map(([name, value]) => `
+      <div class="prayer-item">
+        <span>${name}</span>
+        <strong>${escapeHTML(formatPrayerTime(value))}</strong>
+      </div>
+    `).join("");
+
+  } catch (e) {
+    area.innerHTML =
+      '<p class="message">নামাজের সময়সূচী লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।</p>';
+
+    console.warn(e);
+  }
 }
 
 // Receipts and reports
