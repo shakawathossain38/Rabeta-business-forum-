@@ -511,7 +511,10 @@ header p{
   <i data-lucide="wallet" class="digital-icon"></i>
   <span>জমা ও উত্তোলন</span>
 </div>
-
+<div class="menu-item hidden admin-service" data-target="recordsCard">
+  <i data-lucide="book-open" class="digital-icon"></i>
+  <span>লেনদেনের হিসাব</span>
+</div>
 <div class="menu-item hidden admin-service" data-target="adminProfileManageCard">
   <i data-lucide="user-round-pen" class="digital-icon"></i>
   <span>প্রোফাইল সম্পাদনা</span>
@@ -680,24 +683,59 @@ header p{
   </div>
 </section>
 
-<section id="admin" class="hidden">
-  <button class="secondary" onclick="showHomePage()">
-  ← হোমে ফিরুন
-  </button>
-<div class="card"><h3>অ্যাডমিন: সদস্য অ্যাকাউন্ট তৈরি</h3>
-<label>সদস্যের নাম</label><input id="newMemberName">
-<label>মোবাইল নম্বর</label><input id="newMemberPhone" type="tel">
-<label>ইমেইল ঠিকানা (ঐচ্ছিক)</label><input id="newMemberEmail" type="email">
-<p class="message">Member ID will be generated automatically.</p>
-<label>পাসওয়ার্ড</label><input id="newMemberPassword" type="password">
-<button id="createAccountBtn">অ্যাকাউন্ট তৈরি করুন</button><p id="createMsg" class="message"></p></div>
 
-<div class="card"><h3>Member Account Management</h3><div id="adminMemberStatusList">Loading members...</div></div>
+<!-- অ্যাডমিন প্যানেলের পুরোনো ID ধরে রাখার জন্য -->
+<section id="admin" class="hidden"></section>
 
-<div class="card"><h3>সদস্যের পাসওয়ার্ড রিসেট</h3><label>সদস্য নির্বাচন</label><select id="resetMemberId"></select><label>নতুন পাসওয়ার্ড</label><input id="resetPassword" type="password"><button id="resetPasswordBtn">পাসওয়ার্ড পরিবর্তন</button><p id="resetMsg" class="message"></p></div>
-  
-<div class="card">
-  <h3>সদস্যের জমা/উত্তোলন যোগ করুন</h3>
+<!-- ১. সদস্য অ্যাকাউন্ট তৈরি -->
+<section id="adminCreateMemberCard" class="card hidden">
+  <button class="secondary" onclick="showHomePage()">← হোমে ফিরুন</button>
+  <h3>সদস্য অ্যাকাউন্ট তৈরি</h3>
+
+  <label>সদস্যের নাম</label>
+  <input id="newMemberName">
+
+  <label>মোবাইল নম্বর</label>
+  <input id="newMemberPhone" type="tel">
+
+  <label>ইমেইল ঠিকানা (ঐচ্ছিক)</label>
+  <input id="newMemberEmail" type="email">
+
+  <p class="message">সদস্য আইডি স্বয়ংক্রিয়ভাবে তৈরি হবে।</p>
+
+  <label>পাসওয়ার্ড</label>
+  <input id="newMemberPassword" type="password">
+
+  <button id="createAccountBtn">অ্যাকাউন্ট তৈরি করুন</button>
+  <p id="createMsg" class="message"></p>
+</section>
+
+<!-- ২. সদস্য ব্যবস্থাপনা -->
+<section id="adminMemberManageCard" class="card hidden">
+  <button class="secondary" onclick="showHomePage()">← হোমে ফিরুন</button>
+  <h3>সদস্য ব্যবস্থাপনা</h3>
+  <div id="adminMemberStatusList">সদস্যদের তথ্য লোড হচ্ছে...</div>
+</section>
+
+<!-- ৩. পাসওয়ার্ড রিসেট -->
+<section id="adminPasswordResetCard" class="card hidden">
+  <button class="secondary" onclick="showHomePage()">← হোমে ফিরুন</button>
+  <h3>সদস্যের পাসওয়ার্ড রিসেট</h3>
+
+  <label>সদস্য নির্বাচন</label>
+  <select id="resetMemberId"></select>
+
+  <label>নতুন পাসওয়ার্ড</label>
+  <input id="resetPassword" type="password">
+
+  <button id="resetPasswordBtn">পাসওয়ার্ড পরিবর্তন</button>
+  <p id="resetMsg" class="message"></p>
+</section>
+
+<!-- ৪. জমা ও উত্তোলন -->
+<section id="adminTransactionCard" class="card hidden">
+  <button class="secondary" onclick="showHomePage()">← হোমে ফিরুন</button>
+  <h3>সদস্যের জমা ও উত্তোলন</h3>
 
   <label>সদস্য নির্বাচন</label>
   <select id="memberId"></select>
@@ -721,35 +759,117 @@ header p{
   <input id="shareAmountDisplay" type="text" value="২,০০০ টাকা" readonly>
 
   <label>জরিমানা</label>
-  <input id="transactionFine" type="number" min="0" step="0.01" value="0" placeholder="জরিমানার টাকা">
+  <input id="transactionFine" type="number" min="0" step="0.01" value="0">
 
   <label>সর্বমোট টাকা (জরিমানাসহ)</label>
   <input id="totalAmountDisplay" type="text" value="২,০০০ টাকা" readonly>
-</div>
 
-<label>পেমেন্ট পদ্ধতি</label><select id="transactionPaymentMethod"><option value="cash">নগদ</option><option value="nagad">নগদ (Nagad)</option><option value="bkash">বিকাশ</option><option value="rocket">রকেট</option><option value="bank">ব্যাংক</option><option value="not_specified">উল্লেখ নেই</option></select>
-<label>খাত/ক্যাটাগরি</label><select id="transactionCategory"><option value="monthly_savings">মাসিক সঞ্চয়</option><option value="share_capital">শেয়ার মূলধন</option><option value="general_deposit">সাধারণ জমা</option><option value="withdrawal">উত্তোলন</option><option value="other">অন্যান্য</option></select>
-<label>বিবরণ</label><input id="note" placeholder="যেমন: মাসিক সঞ্চয় / শেয়ার জমা">
-<button id="transactionBtn">লেনদেন সংরক্ষণ</button><p id="adminMsg" class="message"></p>
-<p class="message">নোট: জরিমানা আলাদা হিসাবে থাকবে; সঞ্চয়ের ব্যালেন্সে জরিমানা যোগ হবে না।</p></div>
+  <label>পেমেন্ট পদ্ধতি</label>
+  <select id="transactionPaymentMethod">
+    <option value="cash">নগদ</option>
+    <option value="nagad">নগদ (Nagad)</option>
+    <option value="bkash">বিকাশ</option>
+    <option value="rocket">রকেট</option>
+    <option value="bank">ব্যাংক</option>
+    <option value="not_specified">উল্লেখ নেই</option>
+  </select>
 
-<div class="card"><h3>সদস্যদের প্রোফাইল সম্পাদনা</h3><div id="adminProfiles">লোড হচ্ছে...</div></div>
-<div class="card hidden" id="adminEditCard">
-<div class="section-title"><h3>সদস্যের প্রোফাইল সম্পাদনা</h3><button class="secondary" id="closeEditBtn">বন্ধ</button></div>
-<input id="editUserId" type="hidden">
-<label>প্রোফাইল ছবি পরিবর্তন</label><input id="editPhoto" type="file" accept="image/jpeg,image/png,image/webp">
-<div id="editPhotoPreview"></div>
-<label>সম্পূর্ণ নাম</label><input id="editFullName">
-<div class="form-grid">
-<div><label>পিতার নাম</label><input id="editFatherName"></div><div><label>মাতার নাম</label><input id="editMotherName"></div>
-<div><label>জন্ম তারিখ</label><input id="editDob" type="date"></div><div><label>রক্তের গ্রুপ</label><select id="editBlood"><option value="">নির্বাচন করুন</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
-<div><label>মোবাইল নম্বর</label><input id="editPhone" type="tel"></div><div><label>শিক্ষাগত যোগ্যতা</label><input id="editEducation"></div>
-<div><label>পেশা</label><input id="editOccupation"></div><div><label>ঠিকানা</label><input id="editAddress"></div>
-</div>
-<label>নিজের সম্পর্কে</label><textarea id="editAbout"></textarea>
-<label>সদস্য হওয়ার তারিখ</label><input id="editJoinDate" type="date">
-<button id="saveAdminEditBtn">পরিবর্তন সংরক্ষণ</button><p id="editMessage" class="message"></p>
-</div>
+  <label>খাত/ক্যাটাগরি</label>
+  <select id="transactionCategory">
+    <option value="monthly_savings">মাসিক সঞ্চয়</option>
+    <option value="share_capital">শেয়ার মূলধন</option>
+    <option value="general_deposit">সাধারণ জমা</option>
+    <option value="withdrawal">উত্তোলন</option>
+    <option value="other">অন্যান্য</option>
+  </select>
+
+  <label>বিবরণ</label>
+  <input id="note" placeholder="যেমন: মাসিক সঞ্চয় / শেয়ার জমা">
+
+  <button id="transactionBtn">লেনদেন সংরক্ষণ</button>
+  <p id="adminMsg" class="message"></p>
+
+  <p class="message">
+    নোট: জরিমানা আলাদা হিসাবে থাকবে; সঞ্চয়ের ব্যালেন্সে জরিমানা যোগ হবে না।
+  </p>
+</section>
+
+<!-- ৫. সদস্যদের প্রোফাইল সম্পাদনা -->
+<section id="adminProfileManageCard" class="card hidden">
+  <button class="secondary" onclick="showHomePage()">← হোমে ফিরুন</button>
+  <h3>সদস্যদের প্রোফাইল সম্পাদনা</h3>
+
+  <div id="adminProfiles">লোড হচ্ছে...</div>
+
+  <div class="card hidden" id="adminEditCard">
+    <div class="section-title">
+      <h3>সদস্যের প্রোফাইল সম্পাদনা</h3>
+      <button class="secondary" id="closeEditBtn">বন্ধ</button>
+    </div>
+
+    <input id="editUserId" type="hidden">
+
+    <label>প্রোফাইল ছবি পরিবর্তন</label>
+    <input id="editPhoto" type="file" accept="image/jpeg,image/png,image/webp">
+    <div id="editPhotoPreview"></div>
+
+    <label>সম্পূর্ণ নাম</label>
+    <input id="editFullName">
+
+    <div class="form-grid">
+      <div>
+        <label>পিতার নাম</label>
+        <input id="editFatherName">
+      </div>
+      <div>
+        <label>মাতার নাম</label>
+        <input id="editMotherName">
+      </div>
+      <div>
+        <label>জন্ম তারিখ</label>
+        <input id="editDob" type="date">
+      </div>
+      <div>
+        <label>রক্তের গ্রুপ</label>
+        <select id="editBlood">
+          <option value="">নির্বাচন করুন</option>
+          <option>A+</option>
+          <option>A-</option>
+          <option>B+</option>
+          <option>B-</option>
+          <option>AB+</option>
+          <option>AB-</option>
+          <option>O+</option>
+          <option>O-</option>
+        </select>
+      </div>
+      <div>
+        <label>মোবাইল নম্বর</label>
+        <input id="editPhone" type="tel">
+      </div>
+      <div>
+        <label>শিক্ষাগত যোগ্যতা</label>
+        <input id="editEducation">
+      </div>
+      <div>
+        <label>পেশা</label>
+        <input id="editOccupation">
+      </div>
+      <div>
+        <label>ঠিকানা</label>
+        <input id="editAddress">
+      </div>
+    </div>
+
+    <label>নিজের সম্পর্কে</label>
+    <textarea id="editAbout"></textarea>
+
+    <label>সদস্য হওয়ার তারিখ</label>
+    <input id="editJoinDate" type="date">
+
+    <button id="saveAdminEditBtn">পরিবর্তন সংরক্ষণ</button>
+    <p id="editMessage" class="message"></p>
+  </div>
 </section>
 </section>
   <section class="card hidden" id="resetPasswordPage">
@@ -972,6 +1092,9 @@ async function loadDashboard() {
     const isAdmin = currentRole === "admin";
 
     $("adminMenuItem").classList.toggle("hidden", !isAdmin);
+    document.querySelectorAll(".admin-service").forEach(item => {
+  item.classList.toggle("hidden", !isAdmin);
+});
     $("reportsMenuItem").classList.toggle("hidden", !isAdmin);
     $("admin").classList.add("hidden");
     $("memberMenu").classList.remove("hidden");
@@ -2472,6 +2595,58 @@ updateRabetaClock();
 setInterval(updateRabetaClock, 1000);
 loadRabetaPrayerTimes();
 initialize();
+// মেনু থেকে আলাদা পেজ খোলার ব্যবস্থা
+document.addEventListener("click", function(event) {
+  const menuItem = event.target.closest(".menu-item");
 
+  if (!menuItem) return;
+  if (menuItem.classList.contains("hidden")) return;
+
+  const targetId = menuItem.dataset.target;
+  if (!targetId) return;
+
+  // অ্যাডমিনের সেবা শুধু অ্যাডমিন খুলতে পারবে
+  if (
+    menuItem.classList.contains("admin-service") &&
+    currentRole !== "admin"
+  ) {
+    return;
+  }
+
+  // সব পেজ লুকানো
+ const pageIds = [
+  "memberMenu",
+  "memberProfileArea",
+  "accountCard",
+  "balanceCard",
+  "recordsCard",
+  "noticeCard",
+  "helpCard",
+  "appCreatorCard",
+  "organizationCard",
+  "sharesCard",
+  "reportsCard",
+  "admin",
+  "adminCreateMemberCard",
+  "adminMemberManageCard",
+  "adminPasswordResetCard",
+  "adminTransactionCard",
+  "adminProfileManageCard"
+];
+
+  pageIds.forEach(id => {
+    if ($(id)) $(id).classList.add("hidden");
+  });
+
+  // নির্বাচিত পেজ দেখানো
+  if ($(targetId)) {
+    $(targetId).classList.remove("hidden");
+    $(targetId).scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  }
+});
+</script>
 </body>
 </html>
