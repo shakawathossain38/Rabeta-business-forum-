@@ -1642,7 +1642,15 @@ async function loadMemberProfile() {
 
 async function saveMemberProfile() {
   const fullName = $("profileFullName").value.trim();
-  const file = $("profilePhoto").files[0];
+ const file = croppedPhotoFile;
+  if (!file && $("profilePhoto").files.length) {
+  showMessage(
+    "profileMessage",
+    "আগে ছবিটি Crop সম্পন্ন করুন।",
+    "error"
+  );
+  return;
+}
 
   if (!fullName) {
     showMessage(
@@ -1664,10 +1672,10 @@ async function saveMemberProfile() {
     if (file) {
       if (
         !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
-        file.size > 2 * 1024 * 1024
+        file.size > 5 * 1024 * 1024
       ) {
         throw new Error(
-          "JPG, PNG অথবা WEBP ছবি দিন (সর্বোচ্চ ২ MB)"
+          "JPG, PNG অথবা WEBP ছবি দিন (সর্বোচ্চ ৫ MB)"
         );
       }
 
@@ -1711,6 +1719,8 @@ async function saveMemberProfile() {
 
     await loadMemberProfile();
 
+    croppedPhotoFile = null;
+$("profilePhoto").value = "";
   } catch (error) {
     showMessage(
       "profileMessage",
@@ -3082,7 +3092,7 @@ const rows = [
   gap: 10px;
   margin-top: 15px;
 }
-      </style>
+     </style>
     </head>
     <body>
       <h2>RABETA BUSINESS FORUM</h2>
@@ -3491,6 +3501,127 @@ document.addEventListener("click", function(event) {
       block: "start"
     });
   }
+});
+let cropOriginalFile = null;
+let cropScale = 1;
+let cropOffsetX = 0;
+let cropOffsetY = 0;
+let cropDragging = false;
+let cropStartX = 0;
+let cropStartY = 0;
+
+const cropModal = $("photoCropModal");
+const cropImage = $("cropImage");
+const cropZoom = $("cropZoom");
+
+function openPhotoCrop(file) {
+  cropOriginalFile = file;
+
+  cropImage.src = URL.createObjectURL(file);
+  cropScale = 1;
+  cropOffsetX = 0;
+  cropOffsetY = 0;
+
+  cropZoom.value = 1;
+  cropModal.classList.remove("hidden");
+
+  updateCropImage();
+}
+
+function updateCropImage() {
+  cropImage.style.transform =
+    `translate(${cropOffsetX}px, ${cropOffsetY}px) scale(${cropScale})`;
+}
+
+cropZoom.addEventListener("input", () => {
+  cropScale = Number(cropZoom.value);
+  updateCropImage();
+});
+
+cropImage.addEventListener("pointerdown", e => {
+  cropDragging = true;
+  cropStartX = e.clientX - cropOffsetX;
+  cropStartY = e.clientY - cropOffsetY;
+  cropImage.setPointerCapture(e.pointerId);
+});
+
+cropImage.addEventListener("pointermove", e => {
+  if (!cropDragging) return;
+
+  cropOffsetX = e.clientX - cropStartX;
+  cropOffsetY = e.clientY - cropStartY;
+
+  updateCropImage();
+});
+
+cropImage.addEventListener("pointerup", () => {
+  cropDragging = false;
+});
+
+$("cropCancel").addEventListener("click", () => {
+  cropModal.classList.add("hidden");
+});
+
+$("profilePhoto").addEventListener("change", e => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  openPhotoCrop(file);
+});
+  let croppedPhotoFile = null;
+
+$("cropConfirm").addEventListener("click", () => {
+  if (!cropImage.naturalWidth || !cropImage.naturalHeight) {
+    alert("ছবি লোড হয়নি। আবার চেষ্টা করুন।");
+    return;
+  }
+
+  const size = 600;
+  const previewSize = 260;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+
+  const ctx = canvas.getContext("2d");
+
+  const scale = Math.max(
+    previewSize / cropImage.naturalWidth,
+    previewSize / cropImage.naturalHeight
+  ) * cropScale;
+
+  const drawWidth = cropImage.naturalWidth * scale;
+  const drawHeight = cropImage.naturalHeight * scale;
+
+  const x = (size - drawWidth * size / previewSize) / 2
+    + cropOffsetX * size / previewSize;
+
+  const y = (size - drawHeight * size / previewSize) / 2
+    + cropOffsetY * size / previewSize;
+
+  ctx.drawImage(
+    cropImage,
+    x,
+    y,
+    drawWidth * size / previewSize,
+    drawHeight * size / previewSize
+  );
+
+  canvas.toBlob(blob => {
+    if (!blob) {
+      alert("ছবি Crop করা যায়নি।");
+      return;
+    }
+
+    croppedPhotoFile = new File(
+      [blob],
+      "profile.webp",
+      { type: "image/webp" }
+    );
+
+    cropModal.classList.add("hidden");
+    alert("ছবি Crop সম্পন্ন হয়েছে।");
+  }, "image/webp", 0.9);
 });
 </script>
 </body>
